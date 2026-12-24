@@ -8,6 +8,7 @@ import {authStep} from "../../../lib/auth-timeout.js";
 export default function AuthCallback(){
   const[message,setMessage]=useState("Securing your PointPilot account…");
   const[failed,setFailed]=useState(false);
+  const exchanged=useRef(false);
   const attempt=useRef(null);
 
   useEffect(()=>{
@@ -21,6 +22,7 @@ export default function AuthCallback(){
       const supabase=getSupabase();
       const{error:exchangeError}=await authStep(()=>supabase.auth.exchangeCodeForSession(code,flowId?{flowId}:undefined),"Sign-in link verification");
       if(exchangeError)throw new Error("This link could not be verified. Request a fresh link and open it in the same browser that requested it.");
+      exchanged.current=true;
       const{data:{user},error:userError}=await authStep(()=>supabase.auth.getUser(),"Account verification");
       if(userError||!user)throw userError||new Error("Supabase could not verify this account.");
 
@@ -46,11 +48,11 @@ export default function AuthCallback(){
       if(!active)return;
       setFailed(true);
       setMessage(error?.message||"PointPilot could not complete this sign-in.");
-      // Error recovery must not wait behind a stalled auth request or lock.
-      void clearPointPilotSession().catch(()=>{});
+      // An invalid or reopened link must leave other tabs signed in.
+      if(exchanged.current)void clearPointPilotSession().catch(()=>{});
     });
     return()=>{active=false};
   },[]);
 
-  return <main className="page"><div className="loadFailure"><div className="eyebrow">SECURE SIGN-IN</div><h1>{failed?"We stopped this sign-in.":"Verifying your account"}</h1><p role={failed?"alert":"status"}>{message}</p>{failed&&<a className="btn primary" href="/login?switch=1">Request a new sign-in link</a>}</div></main>;
+  return <main className="page"><div className="loadFailure"><div className="eyebrow">SECURE SIGN-IN</div><h1>{failed?"This link couldn’t sign you in.":"Verifying your account"}</h1><p role={failed?"alert":"status"}>{message}</p>{failed&&<><a className="btn" href="/dashboard">Check existing session</a> <a className="btn primary" href="/login?switch=1">Request a new sign-in link</a></>}</div></main>;
 }
