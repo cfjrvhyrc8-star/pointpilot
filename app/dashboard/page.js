@@ -1,9 +1,11 @@
 "use client";
+import PrivateSession from '../components/PrivateSession.js';
 import {cardNamesMatch} from "../../lib/card-identity.js";
+import {requirePilotAccess} from "../../lib/pilot-access.js";
 
 import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import {createAccountBoundary} from "../../lib/account-boundary.js";
-import {clearPointPilotSession,getSupabase} from "../../lib/supabase-browser.js";
+import {clearPointPilotSession,getSupabase,pilotRequestHeaders} from "../../lib/supabase-browser.js";
 import BestUseSection from "./BestUseSection.js";
 import SpendSmart from "./SpendSmart.js";
 import AirlineMiles from "./AirlineMiles.js";
@@ -83,7 +85,7 @@ function FlightSearch(){
  useEffect(()=>{getSupabase().auth.getUser().then(async({data})=>{if(!data.user)return;const sb=getSupabase();const[{data:w},{data:r}]=await Promise.all([sb.from("wallet_cards").select("*").eq("user_id",data.user.id).order("created_at"),sb.from("reward_rules").select("*").eq("active",true).order("issuer").order("partner")]);setWallet(w||[]);if(r?.length)setRewardRules(r)})},[]);
  const [form,setForm]=useState({origin:"BOM",destination:"LHR",departureDate:"2026-12-15",returnDate:"2026-12-22",adults:1,cabin:"BUSINESS"});
  const [state,setState]=useState({status:"idle",data:null,error:""}); const [roundTrip,setRoundTrip]=useState(true);
- const submit=async e=>{e.preventDefault();setState({status:"loading",data:null,error:""});const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),30000);try{const r=await fetch("/api/optimize",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"flight",...form,returnDate:roundTrip?form.returnDate:""}),signal:controller.signal});const d=await r.json();if(!r.ok||["error","provider_error","not_configured"].includes(d.status))throw new Error(d.message||d.error||"Flight provider returned an error");setState({status:d.status,data:d,error:""});}catch(err){setState({status:"error",data:null,error:err?.name==="AbortError"?"The flight provider is taking too long. Please try again shortly.":err.message});}finally{clearTimeout(timer)}};
+ const submit=async e=>{e.preventDefault();setState({status:"loading",data:null,error:""});const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),30000);try{const r=await fetch("/api/optimize",{method:"POST",headers:{"Content-Type":"application/json",...await pilotRequestHeaders()},body:JSON.stringify({mode:"flight",...form,returnDate:roundTrip?form.returnDate:""}),signal:controller.signal});const d=await r.json();if(!r.ok||["error","provider_error","not_configured"].includes(d.status))throw new Error(d.message||d.error||"Flight provider returned an error");setState({status:d.status,data:d,error:""});}catch(err){setState({status:"error",data:null,error:err?.name==="AbortError"?"The flight provider is taking too long. Please try again shortly.":err.message});}finally{clearTimeout(timer)}};
  const response=state.data?.data?.CatalogProductOfferingsResponse||{};
  const offers=response?.CatalogProductOfferings?.CatalogProductOffering||state.data?.data?.CatalogProductOfferings?.CatalogProductOffering||state.data?.data?.CatalogProductOfferings||[];
  const refs=response?.ReferenceList||[];
@@ -128,7 +130,7 @@ function HotelSearch(){
  const enough=Boolean(amex&&requiredMR<=Number(amex.points||0));
  const cardDirect=directRules.map(r=>{const card=wallet.find(w=>cardMatchesRule(w.card_name,r));if(!card)return null;const rate=Number(r.redemption_value||0);if(rate<=0)return null;const value=Math.min(net,Number(card.points||0)*rate);const pts=value>0?Math.ceil(value/rate):0;return{card:card.card_name,pointsUsed:pts,value,effective:rate,remaining:net-value,detail:r.notes}}).filter(Boolean);
 
- const runHotel=async e=>{e.preventDefault();setLive({status:"loading",data:null,error:""});try{const r=await fetch("/api/optimize",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"hotel",checkInDate:form.checkIn,checkOutDate:form.checkOut,cityCode:form.city,propertyName:form.hotel,adults:form.adults,rooms:form.rooms,children:form.children})});const d=await r.json();if(d.status==="live"){setLive({status:"live",data:d.data,error:""});return}if(d.status==="not_configured"){setLive({status:"not_configured",data:null,error:d.message||"Hotel inventory is not provisioned yet."});return}throw new Error(d.message||"Hotel provider returned an error")}catch(err){setLive({status:"error",data:null,error:err.message})}};
+ const runHotel=async e=>{e.preventDefault();setLive({status:"loading",data:null,error:""});try{const r=await fetch("/api/optimize",{method:"POST",headers:{"Content-Type":"application/json",...await pilotRequestHeaders()},body:JSON.stringify({mode:"hotel",checkInDate:form.checkIn,checkOutDate:form.checkOut,cityCode:form.city,propertyName:form.hotel,adults:form.adults,rooms:form.rooms,children:form.children})});const d=await r.json();if(d.status==="live"){setLive({status:"live",data:d.data,error:""});return}if(d.status==="not_configured"){setLive({status:"not_configured",data:null,error:d.message||"Hotel inventory is not provisioned yet."});return}throw new Error(d.message||"Hotel provider returned an error")}catch(err){setLive({status:"error",data:null,error:err.message})}};
 
  const liveItems=useMemo(()=>{
    const data=live.data;
@@ -250,7 +252,7 @@ function CommandDeck({wallet,onPlanTrip,onValue,onWallet,onRoutes,onMiles}){
    </nav>
  </section>}
 
-export default function Dashboard(){
+function DashboardContent(){
  const boundary=useRef(null);
  if(!boundary.current)boundary.current=createAccountBoundary();
  const[wallet,setWallet]=useState([]),[user,setUser]=useState(null),[status,setStatus]=useState("loading"),[loadError,setLoadError]=useState(""),[tab,setTab]=useState("flights"),[greeting,setGreeting]=useState("Welcome back");
@@ -273,6 +275,8 @@ export default function Dashboard(){
        location.replace(`/login?switch=1&account_mismatch=1`);
        return;
      }
+     if(process.env.NEXT_PUBLIC_POINTPILOT_PILOT==='true')await within(requirePilotAccess(supabase,verifiedUser.id),12000,"Unable to verify pilot access.");
+     if(!boundary.current.current(ticket))return;
      setUser(verifiedUser);
      const {data:w,error:walletError}=await within(supabase.from("wallet_cards").select("*").eq("user_id",verifiedUser.id).order("created_at"),12000,"The wallet request timed out. Please try again.");
      if(!boundary.current.current(ticket))return;
@@ -282,7 +286,7 @@ export default function Dashboard(){
      if(!boundary.current.current(ticket))return;
      console.error("Unable to load PointPilot wallet",error);
      setLoadError(error?.message||"PointPilot could not load your wallet.");
-     setStatus("error");
+     setStatus(error?.code==="PILOT_ACCESS_REQUIRED"?"admission":"error");
    }
  },[]);
  useEffect(()=>{
@@ -302,9 +306,18 @@ export default function Dashboard(){
    return()=>{boundary.current.invalidate();subscription.unsubscribe()};
  },[loadWallet]);
  const total=useMemo(()=>wallet.reduce((a,x)=>a+Number(x.points||0),0),[wallet]); const holderName=accountDisplayName(user); const holderEmail=user?.email||"";
- if(status==="loading")return <main className="page"><div className="loader">Loading your wallet…</div></main>;
+ if(status==="loading")return <main className="page" aria-busy="true"><div className="loader" role="status">Loading your wallet…</div></main>;
+ if(status==="admission")return <main className="page"><div className="loadFailure"><div className="eyebrow">PRIVATE PILOT</div><h1>An invitation is needed.</h1><p role="alert">{loadError}</p><button className="btn primary" onClick={loadWallet}>Check access again</button><button className="linkBtn" onClick={()=>getSupabase().auth.signOut().finally(()=>location.replace("/login"))}>Use another account</button></div></main>;
  if(status==="error")return <main className="page"><div className="loadFailure"><div className="eyebrow">WALLET CONNECTION</div><h1>Your sign-in worked.</h1><p>We couldn’t retrieve the wallet just yet. Your cards have not been changed.</p><div className="errorBox">{loadError}</div><button className="btn primary" onClick={loadWallet}>Try loading wallet again</button><button className="linkBtn" onClick={()=>getSupabase().auth.signOut().finally(()=>location.replace("/login"))}>Sign in again</button></div></main>;
- const goTo=selector=>document.querySelector(selector)?.scrollIntoView({behavior:"smooth",block:"start"});
+ const goTo=selector=>{
+   const section=document.querySelector(selector);
+   if(!section)return;
+   const destination=section.querySelector("h1,h2,h3")||section;
+   // Move keyboard and screen-reader position along with the visible section.
+   destination.setAttribute("tabindex","-1");
+   destination.focus({preventScroll:true});
+   section.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+ };
  const planTrip=()=>{setTab("flights");setTimeout(()=>goTo(".toolArea"),0)};
  const valuePoints=()=>{setTab("value");setTimeout(()=>goTo(".toolArea"),0)};
  const switchAccount=()=>clearPointPilotSession().finally(()=>location.replace("/login?switch=1"));
@@ -324,3 +337,5 @@ export default function Dashboard(){
  <section className="toolArea"><div className="toolTabs"><button className={tab==="flights"?"active":""} onClick={()=>setTab("flights")}>✈️ Flights</button><button className={tab==="value"?"active":""} onClick={()=>setTab("value")}>₹ Value Engine</button></div>{tab==="flights"?<FlightSearch/>:<ValueEngine/>}</section>
  <section className="featureGrid"><article className="feature"><div className="icon">🔄</div><h3>Route intelligence is live</h3><p>Verified transfer ratios, redemption caps and source links now power a personalised deployment plan.</p></article><article className="feature"><div className="icon">🧮</div><h3>Transparent value</h3><p>Every modeled choice shows points consumed, cash protected, taxes and effective ₹/point or ₹/mile.</p></article><article className="feature"><div className="icon">🛡️</div><h3>No fake award availability</h3><p>Cash inventory is labelled live. Award availability is only confirmed at the airline or an authorised award source.</p></article></section><footer>PointPilot production • Travel-provider credentials stay server-side. Flight search: Travelport. Hotels: awaiting Travelport access.</footer></div></div></main>
 }
+
+export default function Dashboard(){return <PrivateSession><DashboardContent/></PrivateSession>}

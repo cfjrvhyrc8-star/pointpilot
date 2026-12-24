@@ -1,4 +1,5 @@
 import {NextResponse} from "next/server";
+import {checkPilotRequest} from "../../../lib/pilot-server.js";
 import {travelportConfigured,travelportStaysConfigured,travelportEnvironment,searchFlights,searchHotels} from "../../../lib/travel-provider.js";
 
 export async function GET(){
@@ -13,6 +14,8 @@ export async function GET(){
 
 export async function POST(req){
   try{
+    const denied=await checkPilotRequest(req);
+    if(denied)return NextResponse.json({status:'error',message:denied.message},{status:denied.status});
     const p=await req.json();
 
     if(p.mode==="flight"){

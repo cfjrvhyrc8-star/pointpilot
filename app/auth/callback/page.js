@@ -2,6 +2,7 @@
 
 import {useEffect,useRef,useState} from "react";
 import {clearPointPilotSession,getSupabase} from "../../../lib/supabase-browser.js";
+import {readAuthCallback} from "../../../lib/auth-callback-input.js";
 import {authStep} from "../../../lib/auth-timeout.js";
 
 export default function AuthCallback(){
@@ -12,13 +13,11 @@ export default function AuthCallback(){
   useEffect(()=>{
     let active=true;
     if(!attempt.current)attempt.current=(async()=>{
-      const params=new URLSearchParams(window.location.search);
-      const authError=params.get("error_description")||params.get("error");
-      if(authError)throw new Error(authError);
-      const code=params.get("code");
-      if(!code)throw new Error("This sign-in link is incomplete or has expired. Please request a new one.");
-
-      const flowId=params.get("sb_flow_id");
+      const input=readAuthCallback(window.location.search,window.location.hash);
+      // Remove one-time credentials from this history entry before any await.
+      window.history.replaceState(null,"",window.location.pathname);
+      if(input.error)throw new Error(input.error);
+      const {code,flowId}=input;
       const supabase=getSupabase();
       const{error:exchangeError}=await authStep(()=>supabase.auth.exchangeCodeForSession(code,flowId?{flowId}:undefined),"Sign-in link verification");
       if(exchangeError)throw new Error("This link could not be verified. Request a fresh link and open it in the same browser that requested it.");
