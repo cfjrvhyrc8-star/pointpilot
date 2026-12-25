@@ -12,6 +12,14 @@ import styles from '../preview.module.css';
 const blank={service:'redemption',brief:'',travellers:1,flexibility:'fixed'};
 const fields='id,user_id,service,brief,travellers,flexibility,status,created_at,version';
 function RequestWorkspaceContent({staffOnly}){
+ const[testState,setTestState]=useState('');
+ async function sendTest(){
+  setTestState('Checking receipt…');
+  try{
+   const {data,error}=await getSupabase().functions.invoke('pilot-invitation-worker',{body:{queueId:'229f3c91-6813-4400-a705-46db41931604'}});
+   setTestState(error?'Review queue before retrying':data.status);
+  }catch{setTestState('Review queue before retrying')}
+ }
  const[user,setUser]=useState(null),[staff,setStaff]=useState(false),[rows,setRows]=useState([]),[events,setEvents]=useState([]),[quotes,setQuotes]=useState([]);
  const[attempt,reload]=useState(0),[loading,setLoading]=useState(true),[loadError,setLoadError]=useState('');
  const[form,setForm]=useState(blank),[id,setId]=useState(null),[consent,setConsent]=useState(false),[saving,setSaving]=useState(false),[saved,setSaved]=useState(false),[error,setError]=useState('');
@@ -68,7 +76,7 @@ function RequestWorkspaceContent({staffOnly}){
  if(loading)return <main className={styles.page}><p role="status">Loading private workspace…</p></main>;
  if(loadError)return <main className={styles.page}><p role="alert">{loadError}</p><button onClick={()=>reload(n=>n+1)}>Retry</button> <a href="/login">Sign in</a></main>;
  return <main className={styles.page}><a href={staffOnly?'/dashboard':'/assist'}>{staffOnly?'← Dashboard':'← Assist'}</a><h1>{staff?'Assist scoping workspace':'Your Assist requests'}</h1><p>Scoping only. No paid research, booking or payment starts here. Checkout is disabled.</p>{error&&<p role="alert">{error}</p>}{saved&&<p role="status">Change saved.</p>}
- <div className={styles.grid}><section><h2>{staff?'Submitted queue':'Private draft'}</h2>{staff&&!rows.some(row=>row.status==='submitted')&&<p>No submitted requests yet.</p>}{!staff&&<>
+ {staffOnly&&staff&&<button disabled={!!testState} onClick={sendTest}>{testState||'Send one approved invitation to my account'}</button>}<div className={styles.grid}><section><h2>{staff?'Submitted queue':'Private draft'}</h2>{staff&&!rows.some(row=>row.status==='submitted')&&<p>No submitted requests yet.</p>}{!staff&&<>
  <label>Service<select value={form.service} onChange={e=>setForm({...form,service:e.target.value})}><option value="redemption">Rewards redemption review</option><option value="benefits">Card benefits assistance</option><option value="health">Rewards health check</option></select></label>
  <label>Request brief<textarea value={form.brief} minLength={10} maxLength={1500} onChange={e=>setForm({...form,brief:e.target.value})}/></label><p>Do not include card numbers, passwords, OTPs or identity documents. Wallet data is not automatically attached.</p>
  <label>Travellers<input type="number" min="1" max="20" value={form.travellers} onChange={e=>setForm({...form,travellers:Number(e.target.value)})}/></label>
