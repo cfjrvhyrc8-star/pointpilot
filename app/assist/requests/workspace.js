@@ -1,4 +1,5 @@
 'use client';
+import InvitationStatus from './InvitationStatus.js';
 import PrivateSession from '../../components/PrivateSession.js';
 import {useEffect,useRef,useState} from 'react';
 import {getSupabase} from '../../../lib/supabase-browser.js';
@@ -68,6 +69,7 @@ function RequestWorkspaceContent({staffOnly}){
  if(loading)return <main className={styles.page}><p role="status">Loading private workspace…</p></main>;
  if(loadError)return <main className={styles.page}><p role="alert">{loadError}</p><button onClick={()=>reload(n=>n+1)}>Retry</button> <a href="/login">Sign in</a></main>;
  return <main className={styles.page}><a href={staffOnly?'/dashboard':'/assist'}>{staffOnly?'← Dashboard':'← Assist'}</a><h1>{staff?'Assist scoping workspace':'Your Assist requests'}</h1><p>Scoping only. No paid research, booking or payment starts here. Checkout is disabled.</p>{error&&<p role="alert">{error}</p>}{saved&&<p role="status">Change saved.</p>}
+ {staffOnly&&staff&&<InvitationStatus/>}
  <div className={styles.grid}><section><h2>{staff?'Submitted queue':'Private draft'}</h2>{staff&&!rows.some(row=>row.status==='submitted')&&<p>No submitted requests yet.</p>}{!staff&&<>
  <label>Service<select value={form.service} onChange={e=>setForm({...form,service:e.target.value})}><option value="redemption">Rewards redemption review</option><option value="benefits">Card benefits assistance</option><option value="health">Rewards health check</option></select></label>
  <label>Request brief<textarea value={form.brief} minLength={10} maxLength={1500} onChange={e=>setForm({...form,brief:e.target.value})}/></label><p>Do not include card numbers, passwords, OTPs or identity documents. Wallet data is not automatically attached.</p>
