@@ -11,7 +11,7 @@ import QuoteLines from './QuoteLines.js';
 import styles from '../preview.module.css';
 const blank={service:'redemption',brief:'',travellers:1,flexibility:'fixed'};
 const fields='id,user_id,service,brief,travellers,flexibility,status,created_at,version';
-function RequestWorkspaceContent(){
+function RequestWorkspaceContent({staffOnly}){
  const[user,setUser]=useState(null),[staff,setStaff]=useState(false),[rows,setRows]=useState([]),[events,setEvents]=useState([]),[quotes,setQuotes]=useState([]);
  const[attempt,reload]=useState(0),[loading,setLoading]=useState(true),[loadError,setLoadError]=useState('');
  const[form,setForm]=useState(blank),[id,setId]=useState(null),[consent,setConsent]=useState(false),[saving,setSaving]=useState(false),[saved,setSaved]=useState(false),[error,setError]=useState('');
@@ -27,13 +27,14 @@ function RequestWorkspaceContent(){
    if(process.env.NEXT_PUBLIC_POINTPILOT_PILOT==='true')await requirePilotAccess(sb,account);
    const membership=await sb.from('assist_staff').select('user_id').eq('user_id',account).abortSignal(signal);if(membership.error)throw membership.error;
    const isStaff=membership.data.length>0;
+   if(staffOnly&&!isStaff)throw new Error('Concierge staff access is required.');
    const requests=await sb.from('assist_requests').select(fields).order('created_at',{ascending:false}).limit(100).abortSignal(signal);if(requests.error)throw requests.error;
    const history=await sb.from('assist_case_events').select('id,request_id,kind,message,created_at').order('created_at',{ascending:false}).limit(200).abortSignal(signal);if(history.error)throw history.error;
    const drafts=isStaff?await sb.from('assist_quote_drafts').select('id,request_id,revision,scope,calculation,created_at').order('revision',{ascending:false}).limit(200).abortSignal(signal):{data:[],error:null};if(drafts.error)throw drafts.error;
    return {user:auth.data.user,staff:isStaff,rows:requests.data,events:history.data,quotes:drafts.data};
   },onSuccess:data=>{setUser(data.user);setStaff(data.staff);setRows(data.rows);setEvents(data.events);setQuotes(data.quotes)},onError:e=>setLoadError(e.message||'Unable to load requests.'),onSettled:()=>setLoading(false)});
   return()=>{task.cancel();subscription.unsubscribe()};
- },[attempt]);
+ },[attempt,staffOnly]);
  const write=async request=>{
   if(busy.current||loading||loadError)return;busy.current=true;
   const safe=setter=>value=>{if(alive.current)setter(value)};
@@ -66,8 +67,8 @@ function RequestWorkspaceContent(){
  };
  if(loading)return <main className={styles.page}><p role="status">Loading private workspace…</p></main>;
  if(loadError)return <main className={styles.page}><p role="alert">{loadError}</p><button onClick={()=>reload(n=>n+1)}>Retry</button> <a href="/login">Sign in</a></main>;
- return <main className={styles.page}><a href="/assist">← Assist</a><h1>{staff?'Assist scoping workspace':'Your Assist requests'}</h1><p>Scoping only. No paid research, booking or payment starts here. Checkout is disabled.</p>{error&&<p role="alert">{error}</p>}{saved&&<p role="status">Change saved.</p>}
- <div className={styles.grid}><section><h2>{staff?'Submitted queue':'Private draft'}</h2>{!staff&&<>
+ return <main className={styles.page}><a href={staffOnly?'/dashboard':'/assist'}>{staffOnly?'← Dashboard':'← Assist'}</a><h1>{staff?'Assist scoping workspace':'Your Assist requests'}</h1><p>Scoping only. No paid research, booking or payment starts here. Checkout is disabled.</p>{error&&<p role="alert">{error}</p>}{saved&&<p role="status">Change saved.</p>}
+ <div className={styles.grid}><section><h2>{staff?'Submitted queue':'Private draft'}</h2>{staff&&!rows.some(row=>row.status==='submitted')&&<p>No submitted requests yet.</p>}{!staff&&<>
  <label>Service<select value={form.service} onChange={e=>setForm({...form,service:e.target.value})}><option value="redemption">Rewards redemption review</option><option value="benefits">Card benefits assistance</option><option value="health">Rewards health check</option></select></label>
  <label>Request brief<textarea value={form.brief} minLength={10} maxLength={1500} onChange={e=>setForm({...form,brief:e.target.value})}/></label><p>Do not include card numbers, passwords, OTPs or identity documents. Wallet data is not automatically attached.</p>
  <label>Travellers<input type="number" min="1" max="20" value={form.travellers} onChange={e=>setForm({...form,travellers:Number(e.target.value)})}/></label>
@@ -82,4 +83,4 @@ function RequestWorkspaceContent(){
  </>:<p>Select a saved request to review its history.</p>}<hr/><button disabled>Checkout unavailable</button></aside></div></main>;
 }
 
-export default function RequestWorkspace(){return <PrivateSession><RequestWorkspaceContent/></PrivateSession>}
+export default function RequestWorkspace({staffOnly=false}){return <PrivateSession><RequestWorkspaceContent staffOnly={staffOnly}/></PrivateSession>}
