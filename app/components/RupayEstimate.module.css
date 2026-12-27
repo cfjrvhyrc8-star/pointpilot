@@ -1,0 +1,8 @@
+.box{box-sizing:border-box;max-width:1184px;margin:20px auto;padding:clamp(14px,3vw,26px);border:1px solid #dedbed;border-radius:20px;background:white;color:#151932;min-width:0}
+.box h2{margin:0;font-size:22px;letter-spacing:-.035em}
+.box p,.box small{display:block;font-size:14px;line-height:1.5;color:#51586e;margin:8px 0}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:14px 0;align-items:end}
+.fields label{display:grid;min-width:0;gap:6px;font-size:14px;font-weight:600}
+.fields input,.fields select{min-width:0;box-sizing:border-box;width:100%;padding:10px;border-radius:10px;border:1px solid #bdc2d3;color:#151932;background:#fafafe;font-size:16px;min-height:46px;text-overflow:ellipsis}
+.box output{display:block;background:#f2efff;border-radius:12px;padding:14px;color:#4337a7;font-weight:700;font-size:20px;overflow-wrap:anywhere}
+.box a{color:#493bb1;text-decoration:underline}

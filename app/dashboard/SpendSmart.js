@@ -1,4 +1,5 @@
 "use client";
+import RupayEstimate from "../components/RupayEstimate.js";
 
 import {useEffect,useMemo,useState} from "react";
 import {getSupabase} from "../../lib/supabase-browser.js";
@@ -150,6 +151,7 @@ export default function SpendSmart({wallet}){
       </div>:<div className="spendState">No verified fixed-value rule matches the cards in this wallet yet.</div>}
     </div>
 
+<RupayEstimate wallet={wallet}/>
     <div className="spendGuardrail"><span>ⓘ</span><p>Estimates exclude welcome offers, annual milestones and temporary promotions. Merchant coding, caps and exclusions can change the actual result. PointPilot always keeps the applicable condition visible.</p></div>
   </section>
 }

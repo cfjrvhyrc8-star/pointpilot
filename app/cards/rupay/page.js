@@ -1,4 +1,5 @@
 "use client";
+import RupayEstimate from "../../components/RupayEstimate.js";
 import Link from "next/link";
 import {useState} from "react";
 import {RUPAY,filterRupay} from "../../../lib/rupay.js";
@@ -15,6 +16,7 @@ export default function RupayCards(){
    <p>Our editorial picks prioritise everyday UPI use, followed by shopping, travel and specialised needs. Check the RuPay variant, availability, fees and exclusions with the issuer.</p>
    <p>Already have a card? Choose it in Wallet when adding a card. Only verified rules count toward reward estimates.</p>
   </header>
+<RupayEstimate/>
   <section className="catalogTools">
    <input type="search" style={{minWidth:0}} aria-label="Search RuPay cards" placeholder="Search cards or banks" value={query} onChange={e=>setQuery(e.target.value)}/>
    <select aria-label="Filter by use" value={category} onChange={e=>setCategory(e.target.value)}>
