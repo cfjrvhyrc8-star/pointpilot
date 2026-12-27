@@ -11,6 +11,7 @@ import BestUseSection from "./BestUseSection.js";
 import SpendSmart from "./SpendSmart.js";
 import AirlineMiles from "./AirlineMiles.js";
 import ActionCentre from "./ActionCentre.js";
+import {QuoteProvider} from "../components/IciciQuotes.js";
 import MonthlyRewardPlan from "./MonthlyRewardPlan.js";
 import MilestoneTracker from "./MilestoneTracker.js";
 import TripGoal from "./TripGoal.js";
@@ -328,9 +329,11 @@ function DashboardContent(){
  <ActionCentre wallet={wallet} userId={user?.id} onTrip={()=>goTo(".tripGoal")} onPlan={()=>goTo(".monthlyPlan")} onMilestones={()=>goTo(".milestoneTracker")} onSpend={()=>goTo(".spendSmart")} onUsePoints={()=>goTo(".bestUse")} onPlanTrip={planTrip} onMiles={()=>goTo(".airMiles")} onWallet={()=>goTo(".wallet")}/>
  <CommandDeck wallet={wallet} onPlanTrip={planTrip} onValue={valuePoints} onWallet={()=>goTo(".wallet")} onRoutes={()=>goTo(".bestUse")} onMiles={()=>goTo(".airMiles")}/>
  <TripGoal wallet={wallet} userId={user?.id}/>
+ <QuoteProvider key={user?.id}>
  <MonthlyRewardPlan wallet={wallet} userId={user?.id}/>
  <MilestoneTracker wallet={wallet} userId={user?.id}/>
  <SpendSmart wallet={wallet}/>
+ </QuoteProvider>
  <WalletSection wallet={wallet} setWallet={setWallet}/>
  <AirlineMiles wallet={wallet}/>
  <BestUseSection wallet={wallet}/>

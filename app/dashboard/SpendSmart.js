@@ -1,4 +1,5 @@
 "use client";
+import IciciQuotes,{useQuotes} from "../components/IciciQuotes.js";
 import RupayEstimate from "../components/RupayEstimate.js";
 
 import {useEffect,useMemo,useState} from "react";
@@ -79,8 +80,9 @@ export default function SpendSmart({wallet}){
   const [usage,setUsage]=useState({});
   const rupay=wallet.filter(c=>rewardOptions(c.card_name).length);
   const method=rupay.length?payment:"card";
-  const ranked=useMemo(()=>rankWallet(wallet,rules,amount,category,{method,includeRestricted,linked,usage}),
-   [wallet,rules,amount,category,method,includeRestricted,linked,usage]);
+  const quoteState=useQuotes(),[quotes]=quoteState;
+  const ranked=useMemo(()=>rankWallet(wallet,rules,amount,category,{method,includeRestricted,linked,usage,quotes}),
+   [wallet,rules,amount,category,method,includeRestricted,linked,usage,quotes]);
 
   const leader=ranked.find(item=>item.ranked);
   const runnerUp=ranked.filter(item=>item.ranked)[1];
@@ -94,10 +96,11 @@ export default function SpendSmart({wallet}){
 
   return <section className="spendSmart">
     <div className="sectionHead spendHead">
-      <div><span className="sectionKicker">SPEND INTELLIGENCE</span><h2>Which card should you use?</h2><p>Rank your own wallet for a real purchase using only verified, fixed-value rules.</p></div>
-      <span className="engineBadge">VERIFIED RULES</span>
+      <div><span className="sectionKicker">SPEND INTELLIGENCE</span><h2>Which card should you use?</h2><p>Rank your own wallet for a real purchase using supported rates and any personal estimates you enable.</p></div>
+      <span className="engineBadge">REWARD ESTIMATES</span>
     </div>
 
+    <IciciQuotes labels={wallet.map(c=>c.card_name)} state={quoteState}/>
     <div className="spendWorkbench">
       <div className="spendControls">
         <label className="merchantField">Merchant or purchase
@@ -153,13 +156,13 @@ export default function SpendSmart({wallet}){
         <article className="spendWinner">
           <div className="spendWinnerTop"><span>BEST CURRENT MATCH</span><b>{categoryLabel}</b></div>
           <h3>{leader.card.card_name}</h3>
-          <p>{merchant?<>Best verified match for <b>{merchant}</b>.</>:leader.rule.reward_label}</p>
+          <p>{merchant?<>Best estimated match for <b>{merchant}</b>.</>:leader.rule.reward_label}</p>
           <div className="spendReturn"><strong>{money(leader.value)}</strong><span>estimated reward value · {money(leader.eligibleSpend)} eligible</span></div>
-          <div className="winnerProof"><div><span>Verified rule</span><b>{leader.rule.reward_label}</b></div><div><span>Why it wins</span><b>{runnerUp?advantage===0?"Equal estimated value":`${money(advantage)} more modeled value than ${runnerUp.card.card_name}`:"Only verified match in this wallet"}</b></div>{leader.unrewardedSpend>0&&<div><span>Cap applied</span><b>{money(leader.unrewardedSpend)} is outside this rule&apos;s modeled cap</b></div>}</div>
+          <div className="winnerProof"><div><span>Value basis</span><b>{leader.rule.reward_label}</b></div><div><span>Why it wins</span><b>{runnerUp?advantage===0?"Equal estimated value":`${money(advantage)} more modeled value than ${runnerUp.card.card_name}`:"Only modeled match in this wallet"}</b></div>{leader.unrewardedSpend>0&&<div><span>Cap applied</span><b>{money(leader.unrewardedSpend)} is outside this rule&apos;s modeled cap</b></div>}</div>
           <small>{leader.rule.condition_text||"Eligible spend"}{leader.isFallback?" · using the verified everyday rate because no category-specific rule is loaded":""}</small>
           {leader.rule.exclusions_text&&<small className="winnerExclusion">Exclusions: {leader.rule.exclusions_text}</small>}
           {leader.rule.earn_url&&<a className="winnerSource" href={leader.rule.earn_url} target="_blank" rel="noreferrer">Earning terms ↗</a>}
-          <a className="winnerSource" href={leader.rule.source_url} target="_blank" rel="noreferrer">Issuer source · verified {String(leader.rule.verified_at||"").slice(0,10)} ↗</a>
+          <a className="winnerSource" href={leader.rule.source_url} target="_blank" rel="noreferrer">{leader.rule.personal?"iShop FAQ · personal rate":"Issuer source · verified "+String(leader.rule.verified_at||"").slice(0,10)} ↗</a>
         </article>
         <div className="spendRanking">
           {ranked.map((item,index)=><article className={item.ranked?"":"unranked"} key={item.card.id||item.card.card_name}>
@@ -168,7 +171,7 @@ export default function SpendSmart({wallet}){
             <div className="spendValue">{item.ranked?<><strong>{money(item.value)}</strong><span>{item.rate.toFixed(item.rate<1?2:1)}% modeled value{item.unrewardedSpend>0?" · capped":""}</span></>:<span>Not ranked</span>}</div>
           </article>)}
         </div>
-      </div>:<div className="spendState">No positive verified value for this purchase. Check the payment method, category and cap usage.</div>}
+      </div>:<div className="spendState">No positive modeled value for this purchase. Check the payment method, category and cap usage.</div>}
     </div>
 
 <RupayEstimate wallet={wallet}/>

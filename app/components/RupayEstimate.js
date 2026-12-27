@@ -3,9 +3,11 @@ import {useState} from "react";
 import {RUPAY} from "../../lib/rupay.js";
 import {estimateRupay,rewardOptions} from "../../lib/rupay-rewards.js";
 import {conversion} from "../../lib/rupay-value.js";
+import IciciQuotes,{useQuotes} from "./IciciQuotes.js";
 import styles from "./RupayEstimate.module.css";
 
 export default function RupayEstimate({wallet=[]}){
+ const state=useQuotes();
  const owned=RUPAY.filter(c=>wallet.some(w=>w.card_name===c.label));
  const [selected,select]=useState("");
  const label=selected||owned[0]?.label||RUPAY[0].label;
@@ -19,13 +21,14 @@ export default function RupayEstimate({wallet=[]}){
    </select></label>
    <label>Purchase amount (₹)<input type="number" inputMode="decimal" min="0.01" step="0.01" value={amount} onChange={e=>change(e.target.value)}/></label>
   </div>
-  <Scenario key={label} label={label} amount={amount}/>
+  {!owned.some(c=>c.label===label)&&<IciciQuotes labels={[label]} state={state} preview/>}
+  <Scenario key={label} label={label} amount={amount} quotes={state[0]}/>
  </section>
 }
-function Scenario({label,amount}){
+function Scenario({label,amount,quotes}){
  const [index,setIndex]=useState(0),[used,setUsed]=useState("0");
  const options=rewardOptions(label),rule=options[index];
- const route=conversion(label);
+ const route=conversion(label,quotes);
  const result=estimateRupay(label,index,amount,used);
  return <>
   <div className={styles.fields}>
@@ -37,7 +40,7 @@ function Scenario({label,amount}){
    </label>}
   </div>
   <output>{result?<>{result.value.toLocaleString("en-IN",{maximumFractionDigits:4})} {result.unit}{result.capped?" · cap applied":""}</>:"Enter a positive purchase and valid prior rewards."}</output>
-  {result&&(route?<p><strong>₹{(Math.round(result.value*route.paise)/100).toLocaleString("en-IN",{maximumFractionDigits:2})} gross value</strong> · {route.description} · ₹{route.paise/100} per unit before fees and minimums. {route.restricted&&"Optional in Spend rankings. "}<a href={route.source} target="_blank" rel="noreferrer">Conversion terms ↗</a></p>:<p>Rupee value unverified. Excluded from Spend rankings.</p>)}
+  {result&&(route?<p><strong>₹{(Math.round(result.value*route.paise)/100).toLocaleString("en-IN",{maximumFractionDigits:2})} gross value</strong> · {route.description} · ₹{(route.paise/100).toLocaleString("en-IN",{maximumSignificantDigits:5})} per unit before fees and minimums. {route.restricted&&"Optional in Spend rankings. "}<a href={route.source} target="_blank" rel="noreferrer">{route.personal?"iShop FAQ":"Conversion terms"} ↗</a></p>:<p>No fixed rupee rate verified. Enter an iShop quote for this card to estimate its value.</p>)}
   <p>{rule.use} · {rule.block?(rule.above2000?"1 point per full ₹150, rising to 3 per full ₹150 for purchases above ₹2,000":rule.rate+" per full ₹"+rule.block):rule.rate+"% of eligible spend"}
    {rule.min>0?" · ₹"+rule.min+" minimum":""}{rule.cap!=null?" · "+rule.cap+" "+rule.unit+" monthly cap":""}
    {rule.unit==="NeuCoins"?" shared across UPI IDs":""}</p>
