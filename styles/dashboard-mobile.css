@@ -59,3 +59,41 @@
  .dashboardPage .walletGrid{grid-template-columns:minmax(0,1fr)}
  .dashboardPage .walletGrid>div{padding:18px;border-radius:18px}
 }
+
+/* Keep the currency prefix inside the visible focus ring. */
+.dashboardPage :is(.planCategoryGrid,.progressInputs) label>div:focus-within{
+ outline:3px solid #5032bc;outline-offset:2px
+}
+.dashboardPage :is(.planCategoryGrid,.progressInputs) label>div:focus-within input:focus{
+ outline:none
+}
+.dashboardPage .categoryRouting[aria-labelledby="discovery-title"]>label{
+ display:grid;gap:10px;grid-template-columns:minmax(0,1fr)
+}
+.dashboardPage input[aria-describedby="discovery-assumptions"]{
+ box-sizing:border-box;width:100%;min-width:0;min-height:44px;border:1px solid #bbbfd0;
+ border-radius:10px;padding:0 12px;background:#fcfcfe;color:#171a2d;font-size:16px
+}
+@media(max-width:850px){
+ .dashboardPage .progressInputs input[type=date]::-webkit-date-and-time-value{
+  display:flex;align-items:center;height:100%;margin:0
+ }
+ .dashboardPage .progressInputs input[type=date]::-webkit-datetime-edit{
+  display:inline-flex;align-items:center;height:100%;padding-block:0
+ }
+ /* Show whole tabs at either end and snap between them after a swipe. */
+ .dashboardPage .dashboardRail{
+  --tabs:9;gap:0;padding:6px;scroll-padding-inline:6px;scroll-snap-type:x mandatory
+ }
+ .dashboardPage .dashboardRail button{
+  flex:0 0 calc(100% / var(--tabs));box-sizing:border-box;padding-inline:2px;scroll-snap-align:start
+ }
+}
+@media(max-width:600px){
+ .dashboardPage .dashboardRail{--tabs:5}
+ .dashboardPage .planSave{flex-direction:column;align-items:stretch;gap:10px}
+ .dashboardPage .planSave button{width:100%;min-height:44px;font-size:14px}
+}
+@media(max-width:350px){
+ .dashboardPage .dashboardRail{--tabs:4}
+}

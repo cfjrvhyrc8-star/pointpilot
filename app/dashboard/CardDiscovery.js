@@ -16,7 +16,7 @@ export default function CardDiscovery({wallet,spend,categories}){
  return <div className="categoryRouting" aria-labelledby="discovery-title">
   <div className="planInputsTop"><div><small>04 / AN ADDITIONAL CARD</small><h3 id="discovery-title">Discover cards you don’t own</h3></div></div>
   <p>Compare your current wallet with one additional card using the monthly amounts above, including unsaved edits.</p>
-  <label>Maximum annual fee, including taxes (₹) <input type="number" min="0" step="100" value={limit} onChange={event=>setLimit(event.target.value)} aria-describedby="discovery-assumptions"/></label>
+  <label>Maximum annual fee, including taxes (₹) <input type="number" inputMode="numeric" min="0" step="100" value={limit} onChange={event=>setLimit(event.target.value)} aria-describedby="discovery-assumptions"/></label>
   <p role="status">{error||messages[result?.status]}</p>
   {result?.recommendations.map(card=><article key={card.id}>
    <h4>{card.name}</h4><dl><dt>Estimated additional annual rewards</dt><dd>{money(card.annualGain)}</dd><dt>Annual fee including taxes</dt><dd>{money(card.annualFeeTotal)}</dd><dt>Estimated annual value after fee</dt><dd>{money(card.annualNetGain)}</dd></dl>
