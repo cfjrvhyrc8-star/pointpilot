@@ -4,10 +4,12 @@ import RupayEstimate from "../components/RupayEstimate.js";
 import {useEffect,useMemo,useState} from "react";
 import {getSupabase} from "../../lib/supabase-browser.js";
 import {diningEstimate} from "../../lib/dining-estimate.js";
-import {selectSpendRule,spendValue} from "../../lib/spend-estimate.js";
+import {methods,rankWallet,scenario} from "../../lib/rupay-value.js";
+import {rewardOptions} from "../../lib/rupay-rewards.js";
 
 const categories=[
   ["general","Everyday spend"],
+  ["grocery","Groceries"],
   ["dining","Dining"],
   ["travel","Travel"],
   ["flights","Flights"],
@@ -45,7 +47,7 @@ function cardMatches(cardName,ruleName){
 }
 
 function money(value){
-  return Number(value||0).toLocaleString("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0});
+  return Number(value||0).toLocaleString("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2});
 }
 
 export default function SpendSmart({wallet}){
@@ -71,18 +73,14 @@ export default function SpendSmart({wallet}){
     return()=>{active=false};
   },[]);
 
-  const ranked=useMemo(()=>{
-    const spend=Math.max(0,Number(amount)||0);
-    return wallet.map(card=>{
-      const best=selectSpendRule(card.card_name,category,rules,spend);
-      if(!best||best.value_rate_percent==null)return{card,ranked:false};
-      const {eligibleSpend,value}=spendValue(best,spend);
-      return{card,ranked:true,rule:best,value,rate:Number(best.value_rate_percent),eligibleSpend,unrewardedSpend:Math.max(0,spend-eligibleSpend),isFallback:best.category!==category};
-    }).sort((a,b)=>{
-      if(a.ranked!==b.ranked)return a.ranked?-1:1;
-      return Number(b.value||0)-Number(a.value||0);
-    });
-  },[wallet,rules,amount,category]);
+  const [payment,setPayment]=useState("card");
+  const [includeRestricted,setRestricted]=useState(false);
+  const [linked,setLinked]=useState(false);
+  const [usage,setUsage]=useState({});
+  const rupay=wallet.filter(c=>rewardOptions(c.card_name).length);
+  const method=rupay.length?payment:"card";
+  const ranked=useMemo(()=>rankWallet(wallet,rules,amount,category,{method,includeRestricted,linked,usage}),
+   [wallet,rules,amount,category,method,includeRestricted,linked,usage]);
 
   const leader=ranked.find(item=>item.ranked);
   const runnerUp=ranked.filter(item=>item.ranked)[1];
@@ -114,6 +112,27 @@ export default function SpendSmart({wallet}){
             {categories.map(([value,label])=><option value={value} key={value}>{label}</option>)}
           </select>
         </label>
+        {rupay.length>0&&<>
+          <label style={{gridColumn:"1 / -1",minWidth:0}}>Payment method
+           <select style={{fontSize:16}} value={method} onChange={e=>setPayment(e.target.value)}>
+            {methods.map(([key,title])=><option key={key} value={key}>{title}</option>)}
+           </select>
+          </label>
+          <div style={{gridColumn:"1 / -1",fontSize:14,lineHeight:1.55}}>
+           <label style={{fontSize:14,letterSpacing:0,color:"white"}}><input type="checkbox" checked={includeRestricted} onChange={e=>setRestricted(e.target.checked)}/> Include restricted RuPay rewards at redemption value</label>
+           {includeRestricted&&rupay.some(c=>c.card_name==="IDFC FIRST Bank FIRST Digital RuPay")&&<div><label><input type="checkbox" checked={linked} onChange={e=>setLinked(e.target.checked)}/> My FIRST Digital card is linked to FIRST Private</label></div>}
+           <div>Gross value before fees, redemption minimums and rounding. Assumes eligible purchases and zero prior usage unless entered below. QR methods cover in-store merchant payments. For MakeMyTrip select flights or hotels. For PhonePe recharges select everyday spend.</div>
+          </div>
+          {rupay.map(c=>{
+           const choice=scenario(c.card_name,category,method,includeRestricted,linked);
+           if(!choice?.rule.cap)return null;
+           const key=c.id||c.card_name;
+           const bucket=choice.rule.unit==="NeuCoins"?0:choice.index;
+           return <label key={key} style={{minWidth:0,fontSize:12,letterSpacing:0}}>{c.card_name} · {choice.rule.unit} earned toward this month’s {choice.rule.cap} cap
+            <div className="moneyInput"><input type="number" min="0" step="0.01" value={usage[key]?.[bucket]??"0"} onChange={e=>setUsage({...usage,[key]:{...usage[key],[bucket]:e.target.value}})}/></div>
+           </label>
+          })}
+        </>}
         <div className="spendChips">{merchantIdeas.map(([label,value])=><button className={merchant===label?"active":""} onClick={()=>applyMerchant(label,value)} key={label}>{label}</button>)}</div>
       </div>
 
@@ -136,19 +155,20 @@ export default function SpendSmart({wallet}){
           <h3>{leader.card.card_name}</h3>
           <p>{merchant?<>Best verified match for <b>{merchant}</b>.</>:leader.rule.reward_label}</p>
           <div className="spendReturn"><strong>{money(leader.value)}</strong><span>estimated reward value · {money(leader.eligibleSpend)} eligible</span></div>
-          <div className="winnerProof"><div><span>Verified rule</span><b>{leader.rule.reward_label}</b></div><div><span>Why it wins</span><b>{runnerUp?`${money(advantage)} more modeled value than ${runnerUp.card.card_name}`:"Only verified match in this wallet"}</b></div>{leader.unrewardedSpend>0&&<div><span>Cap applied</span><b>{money(leader.unrewardedSpend)} is outside this rule&apos;s modeled cap</b></div>}</div>
+          <div className="winnerProof"><div><span>Verified rule</span><b>{leader.rule.reward_label}</b></div><div><span>Why it wins</span><b>{runnerUp?advantage===0?"Equal estimated value":`${money(advantage)} more modeled value than ${runnerUp.card.card_name}`:"Only verified match in this wallet"}</b></div>{leader.unrewardedSpend>0&&<div><span>Cap applied</span><b>{money(leader.unrewardedSpend)} is outside this rule&apos;s modeled cap</b></div>}</div>
           <small>{leader.rule.condition_text||"Eligible spend"}{leader.isFallback?" · using the verified everyday rate because no category-specific rule is loaded":""}</small>
           {leader.rule.exclusions_text&&<small className="winnerExclusion">Exclusions: {leader.rule.exclusions_text}</small>}
+          {leader.rule.earn_url&&<a className="winnerSource" href={leader.rule.earn_url} target="_blank" rel="noreferrer">Earning terms ↗</a>}
           <a className="winnerSource" href={leader.rule.source_url} target="_blank" rel="noreferrer">Issuer source · verified {String(leader.rule.verified_at||"").slice(0,10)} ↗</a>
         </article>
         <div className="spendRanking">
           {ranked.map((item,index)=><article className={item.ranked?"":"unranked"} key={item.card.id||item.card.card_name}>
             <i>{String(index+1).padStart(2,"0")}</i>
-            <div><b>{item.card.card_name}</b><span>{item.ranked?item.rule.reward_label:"Fixed monetary value not verified for this category"}</span></div>
+            <div><b>{item.card.card_name}</b><span>{item.ranked?item.rule.reward_label:item.reason||"No verified value for this payment and category"}</span></div>
             <div className="spendValue">{item.ranked?<><strong>{money(item.value)}</strong><span>{item.rate.toFixed(item.rate<1?2:1)}% modeled value{item.unrewardedSpend>0?" · capped":""}</span></>:<span>Not ranked</span>}</div>
           </article>)}
         </div>
-      </div>:<div className="spendState">No verified fixed-value rule matches the cards in this wallet yet.</div>}
+      </div>:<div className="spendState">No positive verified value for this purchase. Check the payment method, category and cap usage.</div>}
     </div>
 
 <RupayEstimate wallet={wallet}/>
