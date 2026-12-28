@@ -15,7 +15,9 @@ async function run({points="0",getUser=auth,single}={}){
 }
 const ok=await run();
 assert.equal(ok.card.points,0);assert.equal(ok.card.card_name,"Test");assert.equal(ok.writes,1);
-for(const points of ["","-1","1.1","NaN","Infinity"])assert.equal((await run({points})).writes,0);
+assert.equal((await run({points:""})).card.points,0);
+assert.equal((await run({points:"1250"})).card.points,1250);
+for(const points of [" ","-1","1.1","NaN","Infinity"])assert.equal((await run({points})).writes,0);
 let resume;
 for(const getUser of [async()=>({data:{user:{id:"b"}}}),async()=>{throw Error()},()=>new Promise(r=>resume=r)]){
  const s=await run({getUser});assert.match(s.error,/verify/);
