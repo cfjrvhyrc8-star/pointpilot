@@ -1,19 +1,27 @@
 import assert from 'node:assert/strict';
 import {saveWalletCard} from '../lib/wallet-save.js';
 const auth=async()=>({data:{user:{id:"a"}}});
-async function run({points="0",getUser=auth,single}={}){
+async function run({points="0",currency="",getUser=auth,single}={}){
  const state={writes:0};
  const client=()=>({auth:{getUser},from:()=>({
   insert(row){state.writes++;state.row=row;return this},
   select(){return this},abortSignal(s){state.signal=s;return this},
   single:single||(()=>({data:{...state.row,id:1},status:201,error:null}))
  })});
- await saveWalletCard({client,userId:"a",form:{card_name:" Test ",points,currency:"",role:""},
+ await saveWalletCard({client,userId:"a",form:{card_name:" Test ",points,currency,role:""},
  setSaving:v=>state.saving=v,setError:v=>state.error=v,onSuccess:v=>state.card=v},20);
  assert.ok(!state.saving);
  return state;
 }
+for(const currency of ["30000","30,000","३००००"]){
+ const wrong=await run({points:"",currency});
+ assert.equal(wrong.writes,0);
+ assert.match(wrong.error,/balance/);
+}
+assert.equal((await run({currency:"Club Miles"})).card.currency,"Club Miles");
 const ok=await run();
+assert.equal(ok.card.currency,"Reward points");
+assert.equal(ok.card.role,"Travel / rewards");
 assert.equal(ok.card.points,0);assert.equal(ok.card.card_name,"Test");assert.equal(ok.writes,1);
 assert.equal((await run({points:""})).card.points,0);
 assert.equal((await run({points:"1250"})).card.points,1250);

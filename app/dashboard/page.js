@@ -1,5 +1,5 @@
 "use client";
-import {saveWalletCard} from "../../lib/wallet-save.js";
+import {invalidPointsLabel,saveWalletCard} from "../../lib/wallet-save.js";
 import {RUPAY} from "../../lib/rupay.js";
 import PrivateSession from '../components/PrivateSession.js';
 import {cardNamesMatch} from "../../lib/card-identity.js";
@@ -198,11 +198,14 @@ function ValueEngine(){
 
 function WalletSection({wallet,setWallet,userId}){
  const [showAdd,setShowAdd]=useState(false);
- const [form,setForm]=useState({card_name:"",points:"",currency:"Reward points",role:"Travel / rewards"});
+ const [form,setForm]=useState({card_name:"",points:"",currency:"",role:""});
  const [saving,setSaving]=useState(false);
  const [error,setError]=useState("");
  const pending=useRef(false),mounted=useRef(false);
  useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false}},[]);
+ const invalidLabel=invalidPointsLabel(form.currency);
+ const amount=form.currency.trim().replace(/[,\s]/g,"");
+ const canMove=!form.points&&/^\d+$/.test(amount)&&Number.isSafeInteger(Number(amount));
  const addCard=async e=>{
   e.preventDefault();
   if(pending.current)return;
@@ -211,14 +214,17 @@ function WalletSection({wallet,setWallet,userId}){
    await saveWalletCard({client:getSupabase,userId,form,setSaving,setError,onSuccess:card=>{
     if(!mounted.current)return;
     setWallet(current=>[...current,card]);
-    setForm({card_name:"",points:"",currency:"Reward points",role:"Travel / rewards"});
+    setForm({card_name:"",points:"",currency:"",role:""});
     setShowAdd(false);
    }});
   }finally{pending.current=false}
  };
  const removeCard=async id=>{if(!window.confirm("Remove this card from your wallet?"))return;const{error}=await getSupabase().from("wallet_cards").delete().eq("id",id);if(error){setError(error.message);return}setWallet(current=>current.filter(x=>x.id!==id))};
  return <section className="wallet"><div className="sectionHead"><div><h2>Your wallet</h2><p>{wallet.length} cards • {wallet.reduce((a,x)=>a+Number(x.points||0),0).toLocaleString("en-IN")} points</p></div><button disabled={saving} className="btn primary" onClick={()=>{setError("");setShowAdd(!showAdd)}}>{showAdd?"Close":"＋ Add card"}</button></div>
- {showAdd&&<form className="searchGrid" onSubmit={addCard}><label>RuPay card (optional)<select disabled={saving} value={RUPAY.some(c=>c.label===form.card_name)?form.card_name:""} onChange={e=>setForm({...form,card_name:e.target.value})}><option value="">Enter a card manually</option>{RUPAY.map(c=><option key={c.label}>{c.label}</option>)}</select></label><label>Card name<input disabled={saving} required value={form.card_name} placeholder="e.g. HDFC Diners Black Metal" onChange={e=>setForm({...form,card_name:e.target.value})}/></label><label>Points or miles balance (optional)<input disabled={saving} type="number" inputMode="numeric" min="0" step="1" aria-describedby="wallet-balance-note" value={form.points} placeholder="0" onChange={e=>setForm({...form,points:e.target.value})}/><small id="wallet-balance-note">Leave blank to save with a zero balance.</small></label><label>Points currency<input disabled={saving} value={form.currency} placeholder="Reward points" onChange={e=>setForm({...form,currency:e.target.value})}/></label><label>Role<input disabled={saving} value={form.role} placeholder="Travel / rewards" onChange={e=>setForm({...form,role:e.target.value})}/></label><button disabled={saving} className="btn primary searchBtn">{saving?"Saving…":"Save card"}</button></form>}
+ {showAdd&&<form className="searchGrid" onSubmit={addCard}><label>RuPay card (optional)<select disabled={saving} value={RUPAY.some(c=>c.label===form.card_name)?form.card_name:""} onChange={e=>setForm({...form,card_name:e.target.value})}><option value="">Enter a card manually</option>{RUPAY.map(c=><option key={c.label}>{c.label}</option>)}</select></label><label>Card name<input disabled={saving} required value={form.card_name} placeholder="e.g. HDFC Diners Black Metal" onChange={e=>setForm({...form,card_name:e.target.value})}/></label><label>Points or miles balance (optional)<input disabled={saving} type="number" inputMode="numeric" min="0" step="1" aria-describedby="wallet-balance-note" value={form.points} placeholder="0" onChange={e=>setForm({...form,points:e.target.value})}/><small id="wallet-balance-note">Enter the number here, e.g. 30000. Leave blank for zero.</small></label><label>Points name (optional)<input disabled={saving} aria-invalid={invalidLabel} aria-describedby={invalidLabel?"wallet-label-error":undefined} value={form.currency} placeholder="e.g. Reward points" onChange={e=>setForm({...form,currency:e.target.value})}/>
+ {invalidLabel&&<small id="wallet-label-error" role="alert">Enter the number in the balance field. Leave this name blank for Reward points.</small>}</label>
+ {canMove&&<button type="button" className="btn" disabled={saving} onClick={()=>{setError("");setForm({...form,points:amount,currency:""})}}>Move {amount} to balance</button>}
+ <label>Card use (optional)<input disabled={saving} value={form.role} placeholder="Travel / rewards" onChange={e=>setForm({...form,role:e.target.value})}/></label><button disabled={saving||invalidLabel} className="btn primary searchBtn">{saving?"Saving…":"Save card"}</button></form>}
  {error&&<div role="alert" className="errorBox">{error}</div>}
  {wallet.length===0&&!showAdd&&<div className="notice">Your wallet is empty. Add your first card and points to get started.</div>}
  <div className="walletGrid">{wallet.map(w=><article key={w.id}><small>{w.card_name}</small><strong>{Number(w.points).toLocaleString("en-IN")}</strong><span>{w.currency}</span><em>{w.role}</em><button disabled={saving} className="linkBtn" onClick={()=>removeCard(w.id)}>Remove</button></article>)}</div></section>
