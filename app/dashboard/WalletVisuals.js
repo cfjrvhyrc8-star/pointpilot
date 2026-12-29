@@ -21,16 +21,16 @@ export function CardFace({name,balance,currency}){
  const art=cardArt(title);
  const profile=useContext(CardHolder);
  const holder=typeof profile==="string"&&!profile.includes("@")&&profile.trim().replace(/\s+/g," ")||"My card";
- const personalized=art==="amex-platinum-travel"||art==="amex-platinum-charge";
+ const nameplate=<span className="walletHolder" dir="auto" title={holder}>{holder}</span>;
  if(art&&art!==failed)return <div className="issuerFrame">
    <div className={"issuerPicture art-"+art}>
      <img loading="lazy" decoding="async" src={"/card-art/"+cardArtFile(art)} alt={title+" · issuer example"} onError={()=>setFailed(art)}/>
-     {personalized&&<span className="amexHolder" dir="auto" title={holder}>{holder}</span>}
+     {nameplate}
    </div>
    <div className="issuerCaption">
     <b>{title}</b>
     <div>{Number(balance||0).toLocaleString("en-IN")} {currency}</div>
-    <div className="issuerNote">{personalized?"Personalised preview · sample details":"Issuer example"} <b>✦ PointPilot</b></div>
+    <div className="issuerNote">Personalised preview · sample details <b>✦ PointPilot</b></div>
    </div>
  </div>;
  if(!title)return null;
@@ -44,6 +44,7 @@ export function CardFace({name,balance,currency}){
    </svg>
    <div className="ppBrand">PointPilot <span aria-hidden="true">✦</span></div>
    <div className="ppChip" aria-hidden="true"/>
+   {nameplate}
    <div className="ppName">{title}</div>
    <div className="ppBalance">{Number(balance||0).toLocaleString("en-IN")} {currency}</div>
  </div>;

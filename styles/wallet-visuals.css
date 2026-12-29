@@ -65,7 +65,7 @@
 .issuerPicture:is(.art-amex-platinum-travel,.art-amex-platinum-charge){
  aspect-ratio:960/608;container-type:inline-size;
 }
-.issuerPicture .amexHolder{
+.issuerPicture:is(.art-amex-platinum-travel,.art-amex-platinum-charge) .walletHolder{
  position:absolute;inset:85% 31% 6% 8%;box-sizing:border-box;
  display:block;padding:0 2%;border-radius:1cqw;
  background:linear-gradient(110deg,#c1cacf,#f4f6f7 48%,#c3ccd0);
@@ -73,3 +73,27 @@
  text-align:start;text-transform:uppercase;letter-spacing:.06em;
  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
 }
+
+.issuerPicture{container-type:inline-size}
+.issuerPicture .walletHolder,.ppFace .walletHolder{
+ display:block;box-sizing:border-box;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+ text-transform:uppercase;letter-spacing:.065em;text-align:start
+}
+.ppFace .walletHolder{flex:none;max-width:100%;font:600 13px/1.3 Arial,sans-serif;color:white;margin-top:auto}
+.ppFace .ppName{margin-top:0}
+.issuerPicture .walletHolder{
+ position:absolute;left:8%;bottom:7%;width:61%;padding:0 2%;border-radius:1cqw;
+ background:#101924;color:#fff;font:600 4cqw/7cqw Arial,sans-serif
+}
+.issuerPicture[class*="art-axis-"] .walletHolder{left:10%;bottom:8%;width:60%}
+.issuerPicture:is(.art-axis-rewards,.art-axis-horizon) .walletHolder{bottom:11%}
+.issuerPicture.art-axis-privilege .walletHolder{bottom:7%}
+.issuerPicture.art-atlas .walletHolder{left:17%;bottom:33%;width:47%;transform-origin:left center;transform:rotate(14deg);font-size:3.4cqw}
+.issuerPicture.art-swiggy .walletHolder{left:3%;bottom:19%;width:56%}
+.issuerPicture:is(.art-diners-metal,.art-upi-rupay,.art-millennia) .walletHolder{left:14%;bottom:24%;width:53%}
+.issuerPicture:is(.art-icici-amazon-pay,.art-icici-times-black) .walletHolder{left:18%;bottom:19%;width:56%}
+.issuerPicture:is(.art-axis-magnus,.art-idfc-first-earn-rupay,.art-indus-pinnacle,.art-icici-adani-one-signature,.art-icici-adani-one-platinum,[class*="art-sbi-"]) .walletHolder{
+ left:30%;width:40%;bottom:13%;font-size:3.2cqw;line-height:6cqw;text-align:center;padding:0 1%
+}
+.issuerPicture.art-axis-magnus .walletHolder{bottom:17%}
+.issuerPicture:is(.art-icici-adani-one-signature,.art-icici-adani-one-platinum) .walletHolder{left:32%;width:36%;bottom:27%;font-size:3cqw}
