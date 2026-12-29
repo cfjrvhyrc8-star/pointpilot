@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import {saveWalletCard} from '../lib/wallet-save.js';
 const auth=async()=>({data:{user:{id:"a"}}});
-async function run({points="0",currency="",getUser=auth,single}={}){
+async function run({card_name=" Test ",points="0",currency="",getUser=auth,single}={}){
  const state={writes:0};
  const client=()=>({auth:{getUser},from:()=>({
   insert(row){state.writes++;state.row=row;return this},
   select(){return this},abortSignal(s){state.signal=s;return this},
   single:single||(()=>({data:{...state.row,id:1},status:201,error:null}))
  })});
- await saveWalletCard({client,userId:"a",form:{card_name:" Test ",points,currency,role:""},
+ await saveWalletCard({client,userId:"a",form:{card_name,points,currency,role:""},
  setSaving:v=>state.saving=v,setError:v=>state.error=v,onSuccess:v=>state.card=v},20);
  assert.ok(!state.saving);
  return state;
@@ -36,3 +36,5 @@ for(const single of [()=>Promise.reject(Error()),()=>({data:{id:1,user_id:"b"},e
  const s=await run({single});assert.equal(s.writes,1);assert.equal(s.card,undefined);assert.match(s.error,/Reload/);
 }
 console.log("Wallet save recovery passed");
+
+assert.equal((await run({card_name:"0000 0000 0000 0000"})).writes,0);

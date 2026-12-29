@@ -8,7 +8,7 @@ import {getSupabase} from "../../lib/supabase-browser.js";
 import {AIRLINE_PROGRAMS} from "../../lib/airline-programs.js";
 import {buildAwardFunding,buildDirectRedemptions,redemptionRouteLabel,transferRatioText} from "../../lib/reward-planner.js";
 function fmt(n){return Number(n||0).toLocaleString("en-IN")}
-export default function BestUseSection({wallet}){
+export default function BestUseSection({wallet,onRedemption}){
  const[revision,setRevision]=useState(0);
  useEffect(()=>{const refresh=()=>setRevision(v=>v+1);window.addEventListener("pointpilot:miles-changed",refresh);return()=>window.removeEventListener("pointpilot:miles-changed",refresh)},[]);
  const[rules,setRules]=useState([]),[balances,setBalances]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState("");
@@ -19,6 +19,9 @@ export default function BestUseSection({wallet}){
  const award=useMemo(()=>buildAwardFunding({wallet,rules,balances,programCode:target.programCode,milesRequired:target.milesRequired,cashFare:target.cashFare,taxes:target.taxes}),[wallet,rules,balances,target]);
  const funding=fundingStatus(award);
  const flightDirect=bestFlightRedemption(direct);
+ const worth=!loading&&!error&&quote.complete?flightDirect?.value:null;
+ const used=flightDirect?.pointsUsed;
+ useEffect(()=>{onRedemption?.(worth>0?{value:worth,points:fmt(used)}:null)},[worth,used,onRedemption]);
  const recommendation=funding.covered&&award.valuePerMile>=1.5?{title:"Check the award seat first",copy:`Your balances can fund this ${award.program.name} target at a modeled ₹${award.valuePerMile.toFixed(2)} per mile. Confirm the seat and total taxes before transferring.`}:flightDirect?.value>0?{title:`Use ${flightDirect.card.card_name} as the cash-value benchmark`,copy:`Its flight-eligible ${flightDirect.rule.partner} route can offset up to ₹${fmt(flightDirect.value)} on this target. Compare that with the live award quote before moving points.`}:{title:"Keep the points flexible",copy:"This wallet does not yet have enough verified data to recommend a transfer. Add balances or use a sourced route before committing points."};
  const total=wallet.reduce((a,x)=>a+Number(x.points||0),0);
  const update=(key,value)=>setTarget(previous=>({...previous,[key]:value}));

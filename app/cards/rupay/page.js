@@ -9,7 +9,7 @@ export default function RupayCards(){
  const [category,setCategory]=useState("");
  const results=filterRupay(query,category);
  return <main className="catalogPage">
-  <nav className="nav publicNav"><Link href="/cards">← India 30</Link><Link className="navCta" href="/dashboard">Open dashboard</Link></nav>
+  <nav className="nav publicNav"><Link href="/cards">← India 75</Link><Link className="navCta" href="/dashboard">Open dashboard</Link></nav>
   <header className="catalogHero">
    <div className="eyebrow">POINTPILOT INDIA · 27 DEC 2026</div>
    <h1>Top 20 RuPay cards</h1>

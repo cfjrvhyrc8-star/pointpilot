@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import {expiryList,calendarText,reportRows} from "../lib/rewards-report.js";
+const date="2026-12-29",now=new Date(date+"T06:00Z");
+const cards=["2027-03-29","2027-03-30","2026-12-28",null,date].map(points_expiry_date=>({points_expiry_date,points:1}));
+assert.deepEqual(expiryList(cards,[{expiry_date:"2026-12-30",miles:20}],date).map(r=>r.days),[0,1,90]);
+assert.equal(calendarText("2026-12-01",now),null);
+assert.match(calendarText("2027-01-30",now),/DTSTART;VALUE=DATE:20270123/);
+const winner={card:{id:1,card_name:"A"},value:120};
+assert.equal(reportRows({plans:[{amount:10,winner},{amount:25,winner},{amount:5} ]})[0].value,240);
+console.log("Expiry windows, calendar and monthly totals passed");

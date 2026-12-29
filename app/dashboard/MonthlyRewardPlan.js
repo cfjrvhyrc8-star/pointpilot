@@ -1,4 +1,5 @@
 "use client";
+import {RewardsReport} from "./RewardsReport.js";
 import IciciQuotes,{useQuotes} from "../components/IciciQuotes.js";
 
 import {useEffect,useMemo,useState} from "react";
@@ -22,7 +23,7 @@ const emptySpend=Object.fromEntries(categories.map(category=>[category.key,0]));
 const exampleSpend={general:30000,dining:12000,travel:5000,flights:15000,hotels:10000,international:8000};
 const money=value=>Number(value||0).toLocaleString("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2});
 
-export default function MonthlyRewardPlan({wallet,userId}){
+export default function MonthlyRewardPlan({wallet,userId,onAnnual}){
  const[spend,setSpend]=useState(emptySpend),[rules,setRules]=useState([]),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[saved,setSaved]=useState(false),[error,setError]=useState("");
  const [prefs,setPrefs]=useState(()=>cleanPreferences(categories));
  const[loadError,setLoadError]=useState(""),[loadAttempt,setLoadAttempt]=useState(0);
@@ -31,6 +32,8 @@ export default function MonthlyRewardPlan({wallet,userId}){
  },[userId,loadAttempt]);
  const quoteState=useQuotes(),[quotes]=quoteState;
  const model=useMemo(()=>buildMonthlyPlan({wallet,rules,spend,categories,preferences:prefs,quotes}),[spend,wallet,rules,prefs,quotes]);
+ const annual=!loading&&!loadError&&model.monthlySpend>0&&Number.isFinite(model.annualIncremental)?model.annualIncremental:null;
+ useEffect(()=>{onAnnual?.(annual)},[annual,onAnnual]);
  const downloadPlan=()=>{
   let url;
   try{
@@ -56,7 +59,8 @@ export default function MonthlyRewardPlan({wallet,userId}){
   {!loading&&!loadError&&<div className="categoryRouting"><div className="planInputsTop"><div><small>03 / CATEGORY ROUTING</small><h3>Your recommended monthly playbook</h3></div><span>{money(model.optimized)} modeled value / month</span></div><div className="routingRows">{model.plans.filter(row=>row.amount>0).map(row=><article key={row.key}><i>{row.icon}</i><div><small>{row.label} · {money(row.amount)}</small><b>{row.winner?.card.card_name||"No verified match yet"}</b><span>{row.winner?row.winner.rule.reward_label:"This amount is excluded from the value calculation until a verified rule is available."}</span></div><strong>{row.winner?money(row.winner.value):"—"}<small>{row.winner?`${Number(row.winner.rule.value_rate_percent).toFixed(2)}% modeled`:"unmodeled"}</small></strong></article>)}{model.monthlySpend===0&&<div className="planEmpty">Enter your normal monthly spending to generate a personalised card-routing plan.</div>}</div></div>}
   {!loading&&!loadError&&<div className="planSave"><button onClick={downloadPlan} disabled={!model.monthlySpend}>Download plan (CSV)</button><small>Exports current inputs, including unsaved edits. Contains spending amounts and card names—keep the file private. Nothing is sent to another service.</small></div>}
   {!loading&&!loadError&&<details className="spendState"><summary>Review the assumptions behind your plan</summary><p>Unconfirmed weekend and portal bonuses are excluded. General rates may be used when no eligible category-specific rule exists. RuPay estimates start with unused monthly caps and use full earning blocks where specified. Unused spend stays on the selected card. Other shared caps and issuer rounding may vary.</p>{model.plans.filter(row=>row.amount>0&&row.winner).map(row=><div key={row.key}><b>{row.label}: {money(row.winner.eligibleSpend)} modeled; {money(row.winner.unrewardedSpend)} outside modeled earnings.</b><p>{row.payment} · {row.count} assumed purchase(s) for RuPay</p><p>{row.winner.rule.condition_text||"Eligible spend only"} · {row.winner.rule.exclusions_text||"Issuer exclusions apply"}</p>{/^https:\/\//.test(row.winner.rule.source_url||"")&&<a href={row.winner.rule.source_url} target="_blank" rel="noreferrer">{row.winner.rule.personal?"iShop FAQ · personal rate":"Check issuer terms"} ↗</a>}</div>)}</details>}
-  {!loading&&!loadError&&!loadError&&<CardDiscovery key={userId} wallet={wallet} spend={spend} categories={categories}/>}
+  {!loading&&!loadError&&<RewardsReport model={model}/>}
+  {!loading&&!loadError&&<CardDiscovery key={userId} wallet={wallet} spend={spend} categories={categories}/>}
   <div className="spendGuardrail"><span>ⓘ</span><p>This is a conditional estimate from the rules currently loaded for your cards. Merchant coding, milestone bonuses, changing caps and excluded transactions can alter actual rewards. An unmatched category is not evidence that a card earns no rewards.</p></div>
  </section>;
 }

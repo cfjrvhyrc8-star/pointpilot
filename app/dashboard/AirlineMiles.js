@@ -9,7 +9,7 @@ import {AIRLINE_PROGRAMS,AIRLINE_PROGRAMS_REVIEWED_AT,programForPartner} from ".
 const fmt=n=>Number(n||0).toLocaleString("en-IN");
 const matches=(cardName,rule)=>cardNamesMatch(cardName,rule?.card_name);
 const ratioText=ratio=>{const n=Number(ratio);if(!Number.isFinite(n)||n<=0)return "rate unavailable";if(Math.abs(n-1)<.0001)return "1:1";if(n>1)return `${n.toFixed(n%1?2:0).replace(/0$/,"")}:1`;const received=1/n;return `1:${received.toFixed(received%1?2:0).replace(/0$/,"")}`};
-const daysUntil=value=>value?Math.ceil((new Date(`${value}T23:59:59`).getTime()-Date.now())/86400000):null;
+import {daysUntil} from "../../lib/rewards-report.js";
 
 export default function AirlineMiles({wallet}){
  const[balances,setBalances]=useState([]),[rules,setRules]=useState([]),[showAdd,setShowAdd]=useState(false),[saving,setSaving]=useState(false),[error,setError]=useState("");

@@ -1,0 +1,54 @@
+.dashboardPage .walletGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:20px}
+.dashboardPage .walletGrid article{min-width:0;max-width:420px;border:0;background:none;padding:0}
+.dashboardPage .walletGrid em{display:inline-block;font-size:13px;overflow-wrap:anywhere}
+.dashboardPage .walletGrid .linkBtn{float:right;min-height:44px}
+.ppFace{isolation:isolate;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;aspect-ratio:1.65;width:100%;height:auto;min-height:172px;padding:6%;border-radius:20px;background:linear-gradient(112deg,var(--ink) 12%,var(--mid));color:white;box-shadow:inset 0 0 0 1px #ffffff38,0 10px 24px -12px #14234b88;box-sizing:border-box;text-align:left;overflow-wrap:anywhere}
+.ppFace svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;color:var(--foil);opacity:.4;mask-image:linear-gradient(90deg,transparent 20%,black)}
+.ppBrand{font-weight:800;font-size:15px;letter-spacing:-.03em}
+.ppFace .ppBrand span{display:inline;color:var(--foil);font-size:15px}
+.ppChip{width:34px;min-height:24px;border-radius:6px;background:linear-gradient(90deg,transparent 26%,#47301788 27% 29%,transparent 30% 70%,#47301788 71% 73%,transparent 74%),linear-gradient(transparent 46%,#47301788 47% 51%,transparent 52%),linear-gradient(125deg,#ffdc96,#fff6d4,#c6a571)}
+.ppName{font-size:clamp(17px,1.6vw,21px);font-weight:720;line-height:1.18;margin-top:auto;letter-spacing:-.02em;text-shadow:0 1px 4px #10142577}
+.ppBalance{font-size:14px;font-weight:550;line-height:1.25}
+.ppPreview,.ppGuide{grid-column:1/-1;min-width:0}
+.ppPreview{width:min(100%,350px);justify-self:center;text-align:center}
+.ppPreview small{display:block;margin-top:10px;color:#535970}
+.ppGuide{display:grid;gap:7px;padding-block:8px}
+.ppGuide span,.ppStart p,.ppOverview span{color:#596178;font-size:14px}
+.ppStart,.ppOverview{display:grid;gap:12px;margin:18px 0}
+.ppStart{grid-template-columns:1fr auto;align-items:center;border-radius:22px;background:#f1eeff;padding:24px}
+.ppStart h2,.ppStart p{margin:6px 0}
+.ppOverview{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ppOverview button{display:grid;text-align:left;align-content:center;gap:9px;border:1px solid #dfe2ee;background:white;color:#171932;border-radius:18px;padding:18px;cursor:pointer;overflow-wrap:anywhere}
+.ppOverview button:hover{border-color:#6654de}
+.ppOverview b{font-size:clamp(17px,1.7vw,23px);letter-spacing:-.03em}
+.ppOverview small,.ppStart small,.ppGuide small{font-size:11px;color:#5441b8;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.dashboardPage progress{width:100%;height:8px;accent-color:#6752de;border:none;border-radius:8px;overflow:hidden}
+.dashboardPage progress::-webkit-progress-bar{background:#e7e5f4}
+.dashboardPage progress::-webkit-progress-value{background:linear-gradient(90deg,#5741cb,#9272ff);border-radius:8px}
+.dashboardPage .dashboardRail .ppMore{display:none}
+.ppSheet{width:min(92vw,380px);border:0;border-radius:24px;padding:0;margin:auto;color:#171932}
+.ppSheet::backdrop{background:#0d143478}
+.ppSheet>div{padding:22px;display:grid;gap:8px}
+.ppSheet b{font-size:22px;margin-bottom:8px}
+.ppSheet button{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:48px;padding:12px;background:#f2f1fa;color:#211e42;border:0;border-radius:12px;font-weight:700}
+.ppSheet button:last-child{background:#171932;color:white;justify-content:center}
+@media(max-width:850px){
+ .dashboardPage .dashboardRail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:5px 2px;overflow:visible;scroll-snap-type:none}
+ .dashboardPage .dashboardRail button{min-width:0;width:100%;padding:6px 0;justify-content:center;letter-spacing:0}
+ .dashboardPage .dashboardRail .secondaryTab,.dashboardPage .dashboardRail .railBrand{display:none}
+ .dashboardPage .dashboardRail .ppMore{display:flex}
+ .dashboardPage .dashboardRail span{letter-spacing:0;font-size:clamp(10px,2.7vw,12px)}
+ .ppStart,.ppOverview{grid-template-columns:1fr}
+ .ppOverview{gap:7px}
+ .ppOverview button{grid-template-columns:1fr 1fr;align-items:center;padding:14px;gap:5px}
+ .ppOverview b{text-align:right}
+ .ppOverview span,.ppOverview progress{grid-column:1/-1}
+ .ppOverview span{font-size:13px}
+}
+.ppExpiry{clear:both;padding:8px 0;font-size:14px}
+.ppExpiry summary{cursor:pointer;padding:12px 0;color:#453497;font-weight:700}
+.ppExpiry input,.ppExpiry a,.ppExpiry button{display:block;box-sizing:border-box;width:100%;min-width:0;font-size:16px;min-height:44px;margin:8px 0}
+.ppReport dl>div,.ppReminder{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #e2e5ee}
+.ppReport dd{margin:0;font-weight:750}
+.ppReport>div{margin-top:15px;overflow-wrap:anywhere}
+.ppReminder button{min-height:44px;padding:10px;border-radius:12px;border:0;background:#edeaff;color:#362577;font-weight:650;overflow-wrap:anywhere}

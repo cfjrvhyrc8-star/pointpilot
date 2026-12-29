@@ -60,3 +60,16 @@
  .mobileBookingCosts .costTotal{border-top:1px solid #dedfeb;margin-top:4px;padding-top:12px}.mobileBookingCosts .costTotal dt{color:#25243a;font-weight:700}
 }
 .bookingCompare .selectedRouteCaption{overflow-wrap:anywhere;padding:10px 12px;border-radius:8px;background:#f4f1fb;color:#394155}
+
+.milestoneCard .renewalInfo {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f3f1ff;
+  color: #372b70;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.milestoneCard .progressInputs input[type=date] { min-width: 0; width: 100%; box-sizing: border-box; }
+.spendControls [role=status] { padding: 12px; background: #ffffff13; border-radius: 14px; font-size: 14px; }

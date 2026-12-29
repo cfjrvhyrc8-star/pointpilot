@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import {walletGroups,pointsName} from "../lib/wallet-options.js";
+const names=walletGroups.flatMap(([,options])=>options);
+assert.equal(new Set(names).size,76);
+assert.ok(names.includes("HDFC Bank Regalia Gold"));
+assert.equal(pointsName("HDFC Bank Regalia Gold"),"Reward points");
+assert.equal(pointsName("Axis Bank Atlas"),"EDGE Miles");
+assert.equal(pointsName("HDFC Bank Tata Neu Plus RuPay"),"NeuCoins");
+assert.equal(pointsName("Manual card"),"Reward points");
+console.log("Wallet options passed");

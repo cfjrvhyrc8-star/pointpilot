@@ -18,34 +18,8 @@ const categories=[
   ["international","International"]
 ];
 
-const merchantIdeas=[
-  ["Amazon","general"],
-  ["Weekend dinner","dining"],
-  ["MakeMyTrip flight","flights"],
-  ["Hotel stay","hotels"],
-  ["International purchase","international"]
-];
-
-function categoryForMerchant(value){
-  const text=String(value||"").toLowerCase();
-  if(/flight|airline|indigo|air india|vistara|spicejet/.test(text))return"flights";
-  if(/hotel|stay|marriott|hilton|taj|itc/.test(text))return"hotels";
-  if(/restaurant|dinner|dining|swiggy|zomato|food/.test(text))return"dining";
-  if(/international|overseas|foreign|forex/.test(text))return"international";
-  if(/travel|makemytrip|cleartrip|yatra/.test(text))return"travel";
-  return"general";
-}
-
-function clean(value){
-  return String(value||"").toLowerCase()
-    .replace(/credit card|metal edition|metal card|card|club|first|hdfc|icici|idfc|bank|american express india|scapia federal|federal/g,"")
-    .replace(/[^a-z0-9]/g,"");
-}
-
-function cardMatches(cardName,ruleName){
-  const a=clean(cardName),b=clean(ruleName);
-  return Boolean(a&&b&&(a.includes(b)||b.includes(a)));
-}
+const merchantIdeas=["Amazon","Blinkit","Swiggy","Uber","MakeMyTrip flight","Hotel stay"];
+import {merchantChoice} from "../../lib/merchant-choice.js";
 
 function money(value){
   return Number(value||0).toLocaleString("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2});
@@ -74,24 +48,29 @@ export default function SpendSmart({wallet}){
     return()=>{active=false};
   },[]);
 
-  const [payment,setPayment]=useState("card");
+  const [payment,setPayment]=useState("");
+  const suggestion=merchantChoice(merchant);
+  const [override,setOverride]=useState(false);
   const [includeRestricted,setRestricted]=useState(false);
   const [linked,setLinked]=useState(false);
   const [usage,setUsage]=useState({});
   const rupay=wallet.filter(c=>rewardOptions(c.card_name).length);
-  const method=rupay.length?payment:"card";
+  const method=rupay.length?(payment||suggestion.method||"card"):(suggestion.method==="online"?"online":"card");
   const quoteState=useQuotes(),[quotes]=quoteState;
-  const ranked=useMemo(()=>rankWallet(wallet,rules,amount,category,{method,includeRestricted,linked,usage,quotes}),
+  const ranked=useMemo(()=>category?rankWallet(wallet,rules,amount,category,{method,includeRestricted,linked,usage,quotes}):[],
    [wallet,rules,amount,category,method,includeRestricted,linked,usage,quotes]);
 
-  const leader=ranked.find(item=>item.ranked);
+  const confirmed=!merchant.trim()||override||suggestion.category;
+  const leader=confirmed&&ranked.find(item=>item.ranked&&item.value>0);
   const runnerUp=ranked.filter(item=>item.ranked)[1];
   const advantage=Math.max(0,Number(leader?.value||0)-Number(runnerUp?.value||0));
   const categoryLabel=categories.find(([key])=>key===category)?.[1]||"Spend";
 
-  const applyMerchant=(value,explicitCategory)=>{
+  const applyMerchant=(value)=>{
     setMerchant(value);
-    setCategory(explicitCategory||categoryForMerchant(value));
+    setOverride(false);
+
+    setCategory(merchantChoice(value).category||(value.trim()?"":"general"));
   };
 
   return <section className="spendSmart">
@@ -100,24 +79,33 @@ export default function SpendSmart({wallet}){
       <span className="engineBadge">REWARD ESTIMATES</span>
     </div>
 
-    <IciciQuotes labels={wallet.map(c=>c.card_name)} state={quoteState}/>
+
     <div className="spendWorkbench">
       <div className="spendControls">
         <label className="merchantField">Merchant or purchase
           <input value={merchant} placeholder="e.g. weekend dinner at ITC" onChange={event=>applyMerchant(event.target.value)}/>
-          <small>We infer a category; you can override it.</small>
+          <small>{!confirmed?"Choose a category below to compare your cards.":override?"Using your selected category.":suggestion.category?"Suggested category: "+categoryLabel+". Change it below if needed.":"Enter a merchant or choose a category."}</small>
         </label>
         <label>Purchase amount
-          <div className="moneyInput"><span>₹</span><input type="number" min="0" step="100" value={amount} onChange={event=>setAmount(event.target.value)}/></div>
+          <div className="moneyInput"><span>₹</span><input type="number" inputMode="decimal" min="0" step="0.01" value={amount} onChange={event=>setAmount(event.target.value)}/></div>
         </label>
         <label>Spend category
-          <select value={category} onChange={event=>setCategory(event.target.value)}>
+          <select value={category} onChange={event=>{setOverride(true);setCategory(event.target.value)}}>
+            <option disabled value="">Select category</option>
             {categories.map(([value,label])=><option value={value} key={value}>{label}</option>)}
           </select>
         </label>
+        <div role="status" aria-live="polite" style={{gridColumn:"1 / -1",color:"white",lineHeight:1.5,overflowWrap:"anywhere"}}>
+          {loading?"Comparing cards…":error?"Unable to compare cards.":!wallet.length?"Add a card to your wallet first.":!confirmed?"Select a category to continue.":!(Number(amount)>0)?"Enter a positive purchase amount.":leader?
+            <><strong>{leader.card.card_name} · {money(leader.value)} estimated rewards</strong><br/>
+            {categoryLabel} · {category==="international"?"International purchase":methods.find(([key])=>key===method)?.[1]} · {ranked.filter(r=>r.ranked).length} of {wallet.length} cards compared.
+            {runnerUp&&advantage===0?" Joint best estimate.":""} Check category and payment method before paying.</>:
+            "No positive estimate for this combination."}
+        </div>
         {rupay.length>0&&<>
           <label style={{gridColumn:"1 / -1",minWidth:0}}>Payment method
-           <select style={{fontSize:16}} value={method} onChange={e=>setPayment(e.target.value)}>
+           <select style={{fontSize:16}} value={payment} onChange={e=>setPayment(e.target.value)}>
+            <option value="">Auto · {methods.find(([key])=>key===method)?.[1]}</option>
             {methods.map(([key,title])=><option key={key} value={key}>{title}</option>)}
            </select>
           </label>
@@ -127,7 +115,7 @@ export default function SpendSmart({wallet}){
            <div>Gross value before fees, redemption minimums and rounding. Assumes eligible purchases and zero prior usage unless entered below. QR methods cover in-store merchant payments. For MakeMyTrip select flights or hotels. For PhonePe recharges select everyday spend.</div>
           </div>
           {rupay.map(c=>{
-           const choice=scenario(c.card_name,category,method,includeRestricted,linked);
+           const choice=scenario(c.card_name,category,method,includeRestricted,linked,quotes);
            if(!choice?.rule.cap)return null;
            const key=c.id||c.card_name;
            const bucket=choice.rule.unit==="NeuCoins"?0:choice.index;
@@ -136,7 +124,7 @@ export default function SpendSmart({wallet}){
            </label>
           })}
         </>}
-        <div className="spendChips">{merchantIdeas.map(([label,value])=><button className={merchant===label?"active":""} onClick={()=>applyMerchant(label,value)} key={label}>{label}</button>)}</div>
+        <div className="spendChips">{merchantIdeas.map(label=><button className={merchant===label?"active":""} onClick={()=>applyMerchant(label)} key={label}>{label}</button>)}</div>
       </div>
 
       {category==="dining"&&wallet.some(card=>/diners.*black.*metal/i.test(card.card_name))&&<details className="spendState">
@@ -152,7 +140,7 @@ export default function SpendSmart({wallet}){
         <a href="https://v.hdfc.bank.in/htdocs/amp/personal/pay/cards/credit-cards/diners-club-black-metal-edition.html" target="_blank" rel="noreferrer">Check issuer terms before paying ↗</a>
       </details>}
 
-      {loading?<div className="spendState">Loading verified spend rules…</div>:error?<div className="errorBox">We couldn’t load spend intelligence: {error}</div>:leader?<div className="spendResults">
+      {loading?<div className="spendState">Loading verified spend rules…</div>:error?<div className="errorBox">We couldn’t load spend intelligence: {error}</div>:!confirmed||!(Number(amount)>0)||!wallet.length?null:leader?<div className="spendResults">
         <article className="spendWinner">
           <div className="spendWinnerTop"><span>BEST CURRENT MATCH</span><b>{categoryLabel}</b></div>
           <h3>{leader.card.card_name}</h3>
@@ -174,6 +162,7 @@ export default function SpendSmart({wallet}){
       </div>:<div className="spendState">No positive modeled value for this purchase. Check the payment method, category and cap usage.</div>}
     </div>
 
+<IciciQuotes labels={wallet.map(c=>c.card_name)} state={quoteState}/>
 <RupayEstimate wallet={wallet}/>
     <div className="spendGuardrail"><span>ⓘ</span><p>Estimates exclude welcome offers, annual milestones and temporary promotions. Merchant coding, caps and exclusions can change the actual result. PointPilot always keeps the applicable condition visible.</p></div>
   </section>

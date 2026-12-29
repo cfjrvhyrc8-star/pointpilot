@@ -1,6 +1,8 @@
 "use client";
-import {invalidPointsLabel,saveWalletCard} from "../../lib/wallet-save.js";
-import {RUPAY} from "../../lib/rupay.js";
+import {ExpiryEditor} from "./RewardsReport.js";
+import {CardFace,DashboardNav,Overview} from "./WalletVisuals.js";
+import {invalidPointsLabel,saveWalletCard,looksLikeCardNumber} from "../../lib/wallet-save.js";
+import {walletGroups,pointsName} from "../../lib/wallet-options.js";
 import PrivateSession from '../components/PrivateSession.js';
 import {cardNamesMatch} from "../../lib/card-identity.js";
 import {requirePilotAccess} from "../../lib/pilot-access.js";
@@ -30,7 +32,7 @@ function accountDisplayName(user){
  if(saved)return saved;
  const localPart=String(user?.email||"").split("@")[0];
  const parts=localPart.split(/[^a-zA-Z]+/).filter(Boolean);
- const fallback=parts.at(-1)||"there";
+ const fallback=parts[0]||"there";
  return fallback.charAt(0).toUpperCase()+fallback.slice(1);
 }
 
@@ -196,14 +198,16 @@ function ValueEngine(){
  return <section className="toolCard"><div className="toolIntro"><div><span className="pill coral">REDEMPTION MATH</span><h3>Calculate your real ₹/point.</h3><p>Net cash value saved divided by the original points consumed. Taxes and fees remain visible.</p></div></div><div className="valueLayout"><div className="valueInputs"><label>Cash price (₹)<input type="number" min="0" value={v.cash} onChange={e=>setV({...v,cash:e.target.value})}/></label><label>Taxes & fees (₹)<input type="number" min="0" value={v.taxes} onChange={e=>setV({...v,taxes:e.target.value})}/></label><label>Points used<input type="number" min="0" value={v.points} onChange={e=>setV({...v,points:e.target.value})}/></label></div><div className="valueResult"><small>NET CASH VALUE</small><strong>{money(net)}</strong><span>÷ {Number(v.points||0).toLocaleString("en-IN")} points</span><div className="bigRate">₹{per.toFixed(2)}<small>/ point</small></div></div></div></section>
 }
 
-function WalletSection({wallet,setWallet,userId}){
- const [showAdd,setShowAdd]=useState(false);
+function WalletSection({wallet,setWallet,userId,showAdd,setShowAdd}){
  const [form,setForm]=useState({card_name:"",points:"",currency:"",role:""});
  const [saving,setSaving]=useState(false);
  const [error,setError]=useState("");
  const pending=useRef(false),mounted=useRef(false);
  useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false}},[]);
+ const [selected,setSelected]=useState("");
+ const defaultName=pointsName(form.card_name);
  const invalidLabel=invalidPointsLabel(form.currency);
+ const unsafeName=looksLikeCardNumber(form.card_name);
  const amount=form.currency.trim().replace(/[,\s]/g,"");
  const canMove=!form.points&&/^\d+$/.test(amount)&&Number.isSafeInteger(Number(amount));
  const addCard=async e=>{
@@ -211,23 +215,47 @@ function WalletSection({wallet,setWallet,userId}){
   if(pending.current)return;
   pending.current=true;
   try{
-   await saveWalletCard({client:getSupabase,userId,form,setSaving,setError,onSuccess:card=>{
+   await saveWalletCard({client:getSupabase,userId,form:{...form,currency:form.currency.trim()||defaultName},setSaving,setError,onSuccess:card=>{
     if(!mounted.current)return;
     setWallet(current=>[...current,card]);
     setForm({card_name:"",points:"",currency:"",role:""});
+    setSelected("");
     setShowAdd(false);
    }});
   }finally{pending.current=false}
  };
  const removeCard=async id=>{if(!window.confirm("Remove this card from your wallet?"))return;const{error}=await getSupabase().from("wallet_cards").delete().eq("id",id);if(error){setError(error.message);return}setWallet(current=>current.filter(x=>x.id!==id))};
  return <section className="wallet"><div className="sectionHead"><div><h2>Your wallet</h2><p>{wallet.length} cards • {wallet.reduce((a,x)=>a+Number(x.points||0),0).toLocaleString("en-IN")} points</p></div><button disabled={saving} className="btn primary" onClick={()=>{setError("");setShowAdd(!showAdd)}}>{showAdd?"Close":"＋ Add card"}</button></div>
- {showAdd&&<form className="searchGrid" onSubmit={addCard}><label>RuPay card (optional)<select disabled={saving} value={RUPAY.some(c=>c.label===form.card_name)?form.card_name:""} onChange={e=>setForm({...form,card_name:e.target.value})}><option value="">Enter a card manually</option>{RUPAY.map(c=><option key={c.label}>{c.label}</option>)}</select></label><label>Card name<input disabled={saving} required value={form.card_name} placeholder="e.g. HDFC Diners Black Metal" onChange={e=>setForm({...form,card_name:e.target.value})}/></label><label>Points or miles balance (optional)<input disabled={saving} type="number" inputMode="numeric" min="0" step="1" aria-describedby="wallet-balance-note" value={form.points} placeholder="0" onChange={e=>setForm({...form,points:e.target.value})}/><small id="wallet-balance-note">Enter the number here, e.g. 30000. Leave blank for zero.</small></label><label>Points name (optional)<input disabled={saving} aria-invalid={invalidLabel} aria-describedby={invalidLabel?"wallet-label-error":undefined} value={form.currency} placeholder="e.g. Reward points" onChange={e=>setForm({...form,currency:e.target.value})}/>
- {invalidLabel&&<small id="wallet-label-error" role="alert">Enter the number in the balance field. Leave this name blank for Reward points.</small>}</label>
+ {showAdd&&<form className="searchGrid" onSubmit={addCard}>
+ <div className="ppGuide"><small>{form.card_name.trim()?"STEP 2 OF 2":"STEP 1 OF 2"}</small>
+ <b>{form.card_name.trim()?"Check the preview and save your card":"Select a card or type its name"}</b>
+ <progress aria-label="Card setup" max="2" value={form.card_name.trim()?1:0}/>
+ <span>Use the product name only. Never enter card numbers, PINs or security codes.</span></div>
+ <label>Choose a card
+   <select disabled={saving} value={selected} onChange={e=>{
+     const name=e.target.value;
+     setSelected(name);
+     setForm({...form,card_name:name,currency:""});
+     setError("");
+   }}>
+     <option value="">Enter a card manually</option>
+     {walletGroups.map(([group,names])=><optgroup key={group} label={group}>
+       {names.map(name=><option key={name} value={name}>{name}</option>)}
+     </optgroup>)}
+   </select>
+ </label>
+ {!selected&&<label>Card name<input disabled={saving} required value={form.card_name} aria-invalid={unsafeName} autoComplete="off" maxLength={80} placeholder="e.g. HDFC Regalia Gold" onChange={e=>setForm({...form,card_name:e.target.value})}/></label>}
+ {unsafeName&&<small role="alert">Enter a product name only, never your card number.</small>}
+ {form.card_name.trim()&&!unsafeName&&<div className="ppPreview"><CardFace name={form.card_name} balance={form.points} currency={invalidLabel?defaultName:form.currency.trim()||defaultName}/><small>PointPilot illustration · actual card artwork may differ</small></div>}
+ <label>Points or miles balance (optional)<input disabled={saving} type="number" inputMode="numeric" min="0" step="1" aria-describedby="wallet-balance-note" value={form.points} placeholder="0" onChange={e=>setForm({...form,points:e.target.value})}/><small id="wallet-balance-note">Enter your balance in {invalidLabel ? defaultName : form.currency.trim() || defaultName}, e.g. 30000. Leave blank for zero.</small></label>
+ <details><summary>More details (optional)</summary>
+ <label>Points name (optional)<input disabled={saving} aria-invalid={invalidLabel} aria-describedby={invalidLabel?"wallet-label-error":undefined} value={form.currency} placeholder={defaultName} onChange={e=>setForm({...form,currency:e.target.value})}/>
+ {invalidLabel&&<small id="wallet-label-error" role="alert">Enter the number in the balance field. Leave this name blank for {defaultName}.</small>}</label>
  {canMove&&<button type="button" className="btn" disabled={saving} onClick={()=>{setError("");setForm({...form,points:amount,currency:""})}}>Move {amount} to balance</button>}
- <label>Card use (optional)<input disabled={saving} value={form.role} placeholder="Travel / rewards" onChange={e=>setForm({...form,role:e.target.value})}/></label><button disabled={saving||invalidLabel} className="btn primary searchBtn">{saving?"Saving…":"Save card"}</button></form>}
+ <label>Card use (optional)<input disabled={saving} value={form.role} placeholder="Travel / rewards" onChange={e=>setForm({...form,role:e.target.value})}/></label></details>{invalidLabel&&<small role="alert">Correct the points name under More details before saving.</small>}<button disabled={saving||invalidLabel||unsafeName} className="btn primary searchBtn">{saving?"Saving…":"Save card"}</button></form>}
  {error&&<div role="alert" className="errorBox">{error}</div>}
  {wallet.length===0&&!showAdd&&<div className="notice">Your wallet is empty. Add your first card and points to get started.</div>}
- <div className="walletGrid">{wallet.map(w=><article key={w.id}><small>{w.card_name}</small><strong>{Number(w.points).toLocaleString("en-IN")}</strong><span>{w.currency}</span><em>{w.role}</em><button disabled={saving} className="linkBtn" onClick={()=>removeCard(w.id)}>Remove</button></article>)}</div></section>
+ <div className="walletGrid">{wallet.map(w=><article key={w.id}><CardFace name={w.card_name} balance={w.points} currency={w.currency}/><em>{w.role}</em><button disabled={saving} className="linkBtn" onClick={()=>removeCard(w.id)}>Remove</button><ExpiryEditor card={w} userId={userId} setWallet={setWallet}/></article>)}</div></section>
 }
 
 function CardDetails({wallet}){
@@ -278,6 +306,8 @@ function CommandDeck({wallet,onPlanTrip,onValue,onWallet,onRoutes,onMiles}){
 function DashboardContent(){
  const boundary=useRef(null);
  if(!boundary.current)boundary.current=createAccountBoundary();
+ const [annual,setAnnual]=useState(null),[redemption,setRedemption]=useState(null);
+ const [showAdd,setShowAdd]=useState(false);
  const[wallet,setWallet]=useState([]),[user,setUser]=useState(null),[status,setStatus]=useState("loading"),[loadError,setLoadError]=useState(""),[tab,setTab]=useState("flights"),[greeting,setGreeting]=useState("Welcome back");
  const loadWallet=useCallback(async()=>{
    const ticket=boundary.current.begin();
@@ -344,20 +374,21 @@ function DashboardContent(){
  const planTrip=()=>{setTab("flights");setTimeout(()=>goTo(".toolArea"),0)};
  const valuePoints=()=>{setTab("value");setTimeout(()=>goTo(".toolArea"),0)};
  const switchAccount=()=>clearPointPilotSession().finally(()=>location.replace("/login?switch=1"));
- return <main className="page dashboardPage"><nav className="nav"><b>Point<span>Pilot</span></b><div className="navAccount"><a className="linkBtn" href="/cards">India 30 + RuPay</a><div title="This email owns the wallet shown below"><strong>{holderName}</strong><small>Wallet for {holderEmail}</small></div><button className="linkBtn" onClick={switchAccount}>Switch account</button><button className="linkBtn" onClick={()=>getSupabase().auth.signOut().then(()=>location.href="/")}>Sign out</button></div></nav>
- <div className="dashboardWorkspace"><aside className="dashboardRail" aria-label="Dashboard navigation"><div className="railBrand">P<span>✦</span></div><button onClick={()=>goTo(".atlasHeader")}><i>⌂</i><span>Today</span></button><button onClick={()=>goTo(".tripGoal")}><i>✦</i><span>My trip</span></button><button onClick={()=>goTo(".monthlyPlan")}><i>∑</i><span>My plan</span></button><button onClick={()=>goTo(".milestoneTracker")}><i>◎</i><span>Targets</span></button><button onClick={()=>goTo(".spendSmart")}><i>₹</i><span>Spend</span></button><button onClick={()=>goTo(".bestUse")}><i>◇</i><span>Points</span></button><button onClick={planTrip}><i>✈</i><span>Search</span></button><button onClick={()=>goTo(".airMiles")}><i>◌</i><span>Miles</span></button><button onClick={()=>goTo(".wallet")}><i>▤</i><span>Wallet</span></button></aside><div className="dashboardContent">
- <section className="dashHero atlasHeader"><div><div className="eyebrow">REWARDS INTELLIGENCE / INDIA</div><h1>{greeting}, {holderName.split(" ")[0]||"there"}.</h1><p>One wallet for every spend, every point and the trip you want next.</p></div><div className="total"><small>POINTS UNDER MANAGEMENT</small><strong>{total.toLocaleString("en-IN")}</strong><span>{wallet.length} cards · verified routes first</span></div></section>
+ return <main className="page dashboardPage"><nav className="nav"><b>Point<span>Pilot</span></b><div className="navAccount"><a className="linkBtn" href="/cards">India 75</a><div title="This email owns the wallet shown below"><strong>{holderName}</strong><small>Wallet for {holderEmail}</small></div><button className="linkBtn" onClick={switchAccount}>Switch account</button><button className="linkBtn" onClick={()=>getSupabase().auth.signOut().then(()=>location.href="/")}>Sign out</button></div></nav>
+ <div className="dashboardWorkspace"><DashboardNav goTo={goTo} planTrip={planTrip}/><div className="dashboardContent">
+ <section className="dashHero atlasHeader"><div><div className="eyebrow">REWARDS INTELLIGENCE / INDIA</div><h1>{greeting}, {holderName.split(" ")[0]||"there"}.</h1><p>{wallet.length?"Choose a card for your next purchase or see how far your points can take you.":"Let’s set up your rewards wallet."}</p></div><div className="total"><small>POINTS UNDER MANAGEMENT</small><strong>{total.toLocaleString("en-IN")}</strong><span>{wallet.length} cards · verified routes first</span></div></section>
+ <Overview wallet={wallet} annual={annual} redemption={redemption} goTo={goTo} add={()=>{setShowAdd(true);requestAnimationFrame(()=>goTo(".wallet"))}}/>
  <ActionCentre wallet={wallet} userId={user?.id} onTrip={()=>goTo(".tripGoal")} onPlan={()=>goTo(".monthlyPlan")} onMilestones={()=>goTo(".milestoneTracker")} onSpend={()=>goTo(".spendSmart")} onUsePoints={()=>goTo(".bestUse")} onPlanTrip={planTrip} onMiles={()=>goTo(".airMiles")} onWallet={()=>goTo(".wallet")}/>
  <CommandDeck wallet={wallet} onPlanTrip={planTrip} onValue={valuePoints} onWallet={()=>goTo(".wallet")} onRoutes={()=>goTo(".bestUse")} onMiles={()=>goTo(".airMiles")}/>
  <TripGoal wallet={wallet} userId={user?.id}/>
  <QuoteProvider key={user?.id}>
- <MonthlyRewardPlan wallet={wallet} userId={user?.id}/>
+ <MonthlyRewardPlan onAnnual={setAnnual} wallet={wallet} userId={user?.id}/>
  <MilestoneTracker wallet={wallet} userId={user?.id}/>
  <SpendSmart wallet={wallet}/>
  </QuoteProvider>
- <WalletSection key={user.id} userId={user.id} wallet={wallet} setWallet={setWallet}/>
+ <WalletSection showAdd={showAdd} setShowAdd={setShowAdd} key={user.id} userId={user.id} wallet={wallet} setWallet={setWallet}/>
  <AirlineMiles wallet={wallet}/>
- <BestUseSection wallet={wallet}/>
+ <BestUseSection onRedemption={setRedemption} wallet={wallet}/>
  <CardDetails wallet={wallet}/>
  <section className="toolArea"><div className="toolTabs"><button className={tab==="flights"?"active":""} onClick={()=>setTab("flights")}>✈️ Flights</button><button className={tab==="value"?"active":""} onClick={()=>setTab("value")}>₹ Value Engine</button></div>{tab==="flights"?<FlightSearch/>:<ValueEngine/>}</section>
  <section className="featureGrid"><article className="feature"><div className="icon">🔄</div><h3>Route intelligence is live</h3><p>Verified transfer ratios, redemption caps and source links now power a personalised deployment plan.</p></article><article className="feature"><div className="icon">🧮</div><h3>Transparent value</h3><p>Every modeled choice shows points consumed, cash protected, taxes and effective ₹/point or ₹/mile.</p></article><article className="feature"><div className="icon">🛡️</div><h3>No fake award availability</h3><p>Cash inventory is labelled live. Award availability is only confirmed at the airline or an authorised award source.</p></article></section><footer>PointPilot production • Travel-provider credentials stay server-side. Flight search: Travelport. Hotels: awaiting Travelport access.</footer></div></div></main>

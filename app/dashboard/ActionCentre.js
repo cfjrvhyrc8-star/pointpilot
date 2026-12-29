@@ -4,7 +4,7 @@ import {useEffect,useMemo,useState} from "react";
 import {getSupabase} from "../../lib/supabase-browser.js";
 import {buildAwardFunding} from "../../lib/reward-planner.js";
 const fmt=value=>Number(value||0).toLocaleString("en-IN");
-const daysUntil=value=>value?Math.ceil((new Date(`${value}T23:59:59`).getTime()-Date.now())/86400000):null;
+import {daysUntil,expiryList} from "../../lib/rewards-report.js";
 
 export default function ActionCentre({wallet,userId,onTrip,onPlan,onMilestones,onSpend,onUsePoints,onPlanTrip,onMiles,onWallet}){
   const [mileBalances,setMileBalances]=useState([]);
@@ -31,18 +31,12 @@ export default function ActionCentre({wallet,userId,onTrip,onPlan,onMilestones,o
     const top=sorted[0];
     const total=wallet.reduce((sum,card)=>sum+Number(card.points||0),0);
     const withBalance=wallet.filter(card=>Number(card.points||0)>0).length;
-    const expiring=mileBalances
-      .map(row=>({...row,days:daysUntil(row.expiry_date)}))
-      .filter(row=>row.days!=null&&row.days>=0&&row.days<=90)
-      .sort((a,b)=>a.days-b.days)[0];
     const tripFunding=goal&&Number(goal.miles_required)>0?buildAwardFunding({wallet,rules:rewardRules,balances:mileBalances,programCode:goal.program_code,milesRequired:goal.miles_required,cashFare:goal.cash_fare,taxes:goal.taxes}):null;
-    return{top,total,withBalance,expiring,totalMiles:mileBalances.reduce((sum,row)=>sum+Number(row.miles||0),0),tripFunding};
+    return{top,total,withBalance,totalMiles:mileBalances.reduce((sum,row)=>sum+Number(row.miles||0),0),tripFunding};
   },[wallet,mileBalances,goal,rewardRules]);
 
   const actions=[];
-  if(insight.expiring){
-    actions.push({tone:"urgent",number:"01",label:"EXPIRY WATCH",title:`${fmt(insight.expiring.miles)} miles need attention`,detail:`${insight.expiring.program_code} has a recorded expiry in ${insight.expiring.days} day${insight.expiring.days===1?"":"s"}. Check the airline before transferring or booking.`,cta:"Review miles",onClick:onMiles});
-  }
+  const reminders=expiryList(wallet,mileBalances);
   if(goal&&insight.tripFunding){
     const percent=Math.round(insight.tripFunding.coverage*100),days=daysUntil(goal.travel_date);
     actions.push({tone:"violet",number:String(actions.length+1).padStart(2,"0"),label:"SAVED TRIP",title:`${goal.origin} → ${goal.destination} is ${percent}% funded`,detail:insight.tripFunding.shortfall?`${fmt(insight.tripFunding.shortfall)} miles remain${days!=null&&days>=0?` with ${days} days to go`:""}. Open the plan for the monthly pace and verified funding sequence.`:"Your current balances can fund the target. Confirm live award space before transferring.",cta:"Open my trip",onClick:onTrip});
@@ -60,16 +54,18 @@ export default function ActionCentre({wallet,userId,onTrip,onPlan,onMilestones,o
 
   return <section className="actionCentre" aria-labelledby="action-centre-title">
     <div className="actionIntro">
-      <div><span className="sectionKicker">YOUR ACTION CENTRE</span><h2 id="action-centre-title">What deserves attention now.</h2><p>A short, personal decision queue built from the balances you added—not generic card rankings.</p></div>
+      <div><span className="sectionKicker">YOUR ACTION CENTRE</span><h2 id="action-centre-title">Your next steps</h2><p>Based on your wallet and travel goals.</p></div>
       <div className="actionStats">
         <div><small>CARD POINTS</small><b>{fmt(insight.total)}</b></div>
         <div><small>AIRLINE MILES</small><b>{fmt(insight.totalMiles)}</b></div>
         <div><small>ACTIVE BALANCES</small><b>{insight.withBalance}/{wallet.length}</b></div>
       </div>
     </div>
+    {reminders.length>0&&<div className="ppReminder"><b>Upcoming expiries · next 90 days</b>
+      {reminders.map((r,i)=><button key={i} onClick={r.airline?onMiles:onWallet}>{r.name} · {r.days===0?"Today":r.days===1?"Tomorrow":r.days+" days"} →</button>)}</div>}
     <div className="actionGrid">{actions.slice(0,4).map((action,index)=><button className={`actionCard ${action.tone}`} onClick={action.onClick} key={`${action.label}-${index}`}>
       <div className="actionCardTop"><i>{action.number}</i><span>{action.label}</span></div>
-      <h3>{action.title}</h3><p>{action.detail}</p><b>{action.cta}<em>↗</em></b>
+      <h3>{action.title}</h3>{action.label==="SAVED TRIP"&&<progress aria-label="Trip funding" max="1" value={Math.min(1,insight.tripFunding.coverage)}/>}<p>{action.detail}</p><b>{action.cta}<em>↗</em></b>
     </button>)}</div>
   </section>;
 }
