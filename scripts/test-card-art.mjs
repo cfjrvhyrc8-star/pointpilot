@@ -1,0 +1,11 @@
+import {cardArt} from "../lib/card-art.js";
+import {walletGroups} from "../lib/wallet-options.js";
+import {existsSync} from "node:fs";
+import assert from "node:assert/strict";
+const supported=walletGroups.flatMap(([,names])=>names.map(cardArt)).filter(Boolean);
+assert.equal(new Set(supported).size,9);
+for(const art of supported)assert.ok(existsSync(new URL("../public/card-art/"+art+".png",import.meta.url)));
+assert.equal(cardArt("HDFC Regalia Gold"),"regalia-gold");
+assert.equal(cardArt("Swiggy HDFC Bank Credit Card"),"swiggy");
+for(const name of ["HDFC Regalia Gold Visa","Axis Bank Atlas RuPay","HDFC Regalia","Diners Club Black","Other Bank Gold","UPI RuPay"])assert.equal(cardArt(name),null);
+console.log("Nine card images, aliases and variant fallback passed");

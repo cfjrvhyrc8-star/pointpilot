@@ -1,5 +1,7 @@
 "use client";
-import {useRef} from "react";
+import {Mark} from "../Journey.js";
+import {cardArt} from "../../lib/card-art.js";
+import {useRef,useState} from "react";
 
 const themes=[
  [/regalia|gold|aurum/i,"#33231e","#966839","#f6d899"],
@@ -13,7 +15,19 @@ const themes=[
 ];
 
 export function CardFace({name,balance,currency}){
+ const [failed,setFailed]=useState(null);
  const title=name.trim();
+ const art=cardArt(title);
+ if(art&&art!==failed)return <div className="issuerFrame">
+   <div className={"issuerPicture art-"+art}>
+     <img src={"/card-art/"+art+".png"} alt={title+" · issuer example"} onError={()=>setFailed(art)}/>
+   </div>
+   <div className="issuerCaption">
+    <b>{title}</b>
+    <div>{Number(balance||0).toLocaleString("en-IN")} {currency}</div>
+    <div className="issuerNote">Issuer example <b>✦ PointPilot</b></div>
+   </div>
+ </div>;
  if(!title)return null;
  const [,a,b,c]=themes.find(([pattern])=>pattern.test(title));
  const seed=Array.from(title.toLowerCase()).reduce((sum,ch)=>sum+ch.codePointAt(0),0);
@@ -30,7 +44,7 @@ export function CardFace({name,balance,currency}){
  </div>;
 }
 
-const tabs=[
+export const tabs=[
  ["Today",".atlasHeader","M3 10 12 3l9 7v11h-6v-7H9v7H3Z"],
  ["Spend",".spendSmart","M5 4h14M5 9h14M6 4h5a5 5 0 010 10H6l8 7"],
  ["Plan",".monthlyPlan","M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z"],
@@ -44,38 +58,21 @@ const tabs=[
 function Icon({path}){
  return <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" fill="none"><path d={path}/></svg>;
 }
-export function DashboardNav({goTo,planTrip}){
+export function DashboardNav({goTo,planTrip,view}){
  const more=useRef(null);
- const button=([title,selector,path],index)=><button key={title} className={index>=5?"secondaryTab":""} onClick={()=>{
+ const button=([title,selector,path],index)=><button key={title} aria-current={view===selector?"page":undefined} className={index>=5?"secondaryTab":""} onClick={()=>{
    if(more.current.open)more.current.close();
    if(title==="Search")planTrip();else goTo(selector);
  }}><Icon path={path}/><span>{title}</span></button>;
  return <>
   <nav className="dashboardRail" aria-label="Dashboard navigation">
-   <div className="railBrand">P<span>✦</span></div>
+   <a href="/" className="railBrand"><Mark/></a>
    {tabs.map(button)}
-   <button className="ppMore" aria-haspopup="dialog" onClick={()=>more.current.showModal()}><Icon path="M4 12h1m6.5 0h1m6.5 0h1"/><span>More</span></button>
+   <div className="extraLinks"><a href="/cards">Explore cards ↗</a><a href="/pricing">Pricing ↗</a></div>
+   <button className="ppMore" aria-current={tabs.slice(5).some(t=>t[1]===view)?"page":undefined} aria-haspopup="dialog" onClick={()=>more.current.showModal()}><Icon path="M4 12h1m6.5 0h1m6.5 0h1"/><span>More</span></button>
   </nav>
   <dialog className="ppSheet" ref={more} aria-label="More tools" onClick={e=>{if(e.target===more.current)more.current.close()}}>
-   <div><b>More tools</b>{tabs.slice(5).map(button)}<button onClick={()=>more.current.close()}>Close</button></div>
+   <div><b>More tools</b>{tabs.slice(5).map(button)}<a href="/cards">Explore cards ↗</a><a href="/pricing">Pricing ↗</a><button onClick={()=>more.current.close()}>Close</button></div>
   </dialog>
  </>;
-}
-
-const rupees=n=>n.toLocaleString("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0});
-export function Overview({wallet,annual,redemption,goTo,add}){
- if(!wallet.length)return <section className="ppStart">
-  <div><small>QUICK START</small><h2>Start with one card</h2>
-  <p>Choose your card, enter a points balance if you know it, then save. No card number or bank login needed.</p></div>
-  <button className="btn primary" onClick={add}>Add my first card →</button>
- </section>;
- const count=wallet.filter(w=>Number(w.points)>0).length;
- return <section className="ppOverview" aria-label="Your rewards overview">
-  <button onClick={()=>goTo(".wallet")}><small>Wallet balances</small><b>{count} of {wallet.length} positive</b>
-  <progress aria-label="Cards with positive balances" max={wallet.length} value={count}/></button>
-  <button onClick={()=>goTo(".monthlyPlan")}><small>Potential annual gain</small><b>{annual==null?"Plan your spend":rupees(annual)}</b>
-  <span>{annual==null?"Compare your cards →":"Estimate vs one card · based on plan"}</span></button>
-  <button onClick={()=>goTo(".bestUse")}><small>Flight redemption</small><b>{redemption?rupees(redemption.value):"Check points value"}</b>
-  <span>{redemption?redemption.points+" points · estimated":"Compare cash and points →"}</span></button>
- </section>;
 }

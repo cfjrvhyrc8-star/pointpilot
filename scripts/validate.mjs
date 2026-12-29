@@ -52,3 +52,4 @@ import "./test-wallet-options.mjs";
 import "./test-spend-shortlist.mjs";
 import "./test-merchant-renewals.mjs";
 import "./test-rewards-report.mjs";
+import "./test-card-art.mjs";

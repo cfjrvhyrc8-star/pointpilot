@@ -1,6 +1,7 @@
 "use client";
 
 import {useEffect,useState} from "react";
+import {Journey,Mark} from "../Journey.js";
 import Link from "next/link";
 import {clearPointPilotSession,getSupabase} from "../../lib/supabase-browser.js";
 import {authStep} from "../../lib/auth-timeout.js";
@@ -117,11 +118,11 @@ export default function Login(){
   }
 
   return <main className="auth">
-    <Link href="/" className="brand">Point<span>Pilot</span></Link>
+    <div className="loginPoster"><Journey/><Link href="/"><Mark/></Link></div>
     <div className="authCard">
       <div className="eyebrow">SECURE LOGIN</div>
-      <h1>Open your PointPilot wallet</h1>
-      <p>{process.env.NEXT_PUBLIC_POINTPILOT_PILOT==='true'?'PointPilot is invite-only. Use your existing account or the email address on your invitation.':'Use Facebook or a one-time email link. No PointPilot password to remember.'}</p>
+      <h1>Welcome to PointPilot</h1>
+      <p>{process.env.NEXT_PUBLIC_POINTPILOT_PILOT==='true'?'PointPilot is invite-only. Use your existing account or the email address on your invitation.':'Use your email code or Facebook to sign in.'}</p>
       {activeEmail&&<div className="accountSwitchNotice"><span>Currently signed in as <strong>{activeEmail}</strong></span><button type="button" disabled={loading} onClick={async()=>{setLoading(true);try{await clearLocalSession()}catch(error){setMsg(friendlyError(error))}finally{setLoading(false)}}}>Use another account</button></div>}
       {recipient ? <form onSubmit={verify} aria-busy={loading}>
         <p>Enter the code from the latest email to <strong style={{overflowWrap:"anywhere"}}>{recipient}</strong>.</p>

@@ -1,3 +1,4 @@
+import {Mark} from "../Journey.js";
 import Link from "next/link";
 
 const plans = [
@@ -37,7 +38,7 @@ const plans = [
 export default function PricingPage(){
   return <main className="page pricingPage">
     <nav className="nav pricingNav">
-      <Link className="brand" href="/">Point<span>Pilot</span></Link>
+      <Link className="brand" href="/"><Mark/></Link>
       <div className="pricingNavLinks"><Link href="/">How it works</Link><Link href="/cards">India 75</Link><Link className="linkBtn" href="/login">Sign in</Link></div>
     </nav>
 

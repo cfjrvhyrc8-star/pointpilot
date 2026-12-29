@@ -1,0 +1,167 @@
+body:has(:is(.newPilot,.landing,.auth,.catalogPage,.pricingPage)){
+ background:#f6f7f2;color:#162f2a;--ink:#122e28;--navy:#123c36;--purple:#13675a;--violet:#1e7864;--line:#dce4df;--muted:#566e66;font-family:"Avenir Next","Segoe UI",Arial,sans-serif
+}
+.flightMark{display:inline-flex;align-items:center;gap:7px;font-size:23px;letter-spacing:-1px;font-weight:750}
+.newPilot.page{padding:0;margin:0;max-width:none;width:100%}
+.newPilot .dashboardWorkspace{display:grid;grid-template-columns:218px minmax(0,1fr);gap:0;margin:0}
+.newPilot .dashboardRail{display:flex;align-items:stretch;gap:4px;border:0;box-shadow:none;padding:32px 18px;background:#103932;position:sticky;top:0;height:100dvh;border-radius:0;overflow-y:auto}
+.newPilot .dashboardRail .railBrand{display:block;background:none;margin:0 0 32px 8px;padding:0;width:auto;height:auto;color:#fff}
+.railBrand svg{color:#d6fa83}
+.newPilot .dashboardRail button{width:100%;flex:0 0 auto;flex-direction:row;justify-content:flex-start;gap:14px;padding:12px 16px;border-radius:12px;color:#c9dbd4;font-weight:550;min-height:46px}
+.newPilot .dashboardRail span:not(.flightMark){letter-spacing:0;font-size:15px}
+.newPilot .dashboardRail button[aria-current]{background:#dafe8c;color:#12372d}
+.newPilot .dashboardRail .ppMore{display:none}
+.extraLinks{border-top:1px solid #ffffff30;display:grid;gap:16px;margin-top:auto;padding:22px 14px 0;font-size:14px;color:#e4f3e8}
+.extraLinks a,.railBrand,.ppSheet a{text-decoration:none;color:inherit}
+.ppSheet a{padding:12px}
+.newPilot .dashboardContent{width:100%;max-width:1250px;min-width:0;padding:0 clamp(20px,4vw,68px) 62px;margin:0 auto}
+.newPilot .pilotTop,.welcomeLine,.panelHead,.statLine,.landing>header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.newPilot .pilotTop{padding:23px 0 17px;border-bottom:1px solid #dce2dc;color:#52665e;font-size:14px}
+.newPilot .mobileLogo{display:none}
+.identity{position:relative;z-index:10}
+.identity summary{display:flex;align-items:center;gap:9px;cursor:pointer;font-weight:600}
+.identity summary::-webkit-details-marker{display:none}
+.identity i{font-style:normal;background:#d1e7db;color:#135141;border-radius:50%;width:34px;height:34px;display:grid;place-items:center}
+.identity>div{position:absolute;right:0;top:44px;display:grid;gap:8px;width:min(270px,85vw);background:white;border-radius:14px;padding:20px;box-shadow:0 8px 45px #082e2329;overflow-wrap:anywhere}
+.identity button,.watch button{border:0;background:#e8f3ed;color:#114a40;border-radius:9px;padding:12px;cursor:pointer}
+.newPilot .todayView{display:block;background:none;border:0;padding:0;box-shadow:none;color:#142e28}
+.welcomeLine{margin:28px 0 22px}
+.newPilot .welcomeLine h1,.landing h1{font:normal clamp(34px,3.4vw,54px)/1.08 Georgia,serif;letter-spacing:-.045em;color:#122e28;margin:5px 0 0}
+.welcomeLine small,.posterWords small,.landing small{font-size:11px;font-weight:750;letter-spacing:.15em}
+.welcomeLine small{color:#447064}
+.newPilot button,.landing a{cursor:pointer}
+.forestButton,.posterWords button,.landing .forestButton{display:inline-flex;align-items:center;justify-content:center;gap:18px;border:0;background:#104b40;color:#fff;padding:14px 21px;font-size:14px;line-height:1.2;font-weight:650;border-radius:30px;text-decoration:none;white-space:nowrap}
+.travelPoster{position:relative;isolation:isolate;border-radius:24px;background:#0d3833;color:#fff;overflow:hidden}
+.travelPoster .journeyArt{position:absolute;right:0;top:0;width:72%;height:100%;z-index:-2}
+.travelPoster:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#103933 28%,#103933ed 34%,transparent 65%);z-index:-1}
+.posterWords{padding:34px 4%;display:grid;justify-items:start;gap:12px;width:48%}
+.posterWords small{color:#ddfb9d}
+.newPilot .posterWords h2{font:normal clamp(42px,4vw,65px)/.98 Georgia,serif;letter-spacing:-.04em;margin:0;color:white}
+.newPilot .posterWords p{color:#edf6ef;font-size:15px;line-height:1.45;max-width:305px;margin:0}
+.newPilot .posterWords progress{width:min(100%,270px);accent-color:#dafe8c}
+.newPilot .posterWords progress::-webkit-progress-value{background:#dafe8c}
+.posterWords button{background:#dafe8c;color:#12372d;margin-top:8px}
+.quickGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}
+.quickGrid button,.paperPanel{background:#fff;border:1px solid #dae4dd;border-radius:18px;text-align:left;color:inherit}
+.quickGrid button{display:flex;align-items:center;gap:12px;padding:18px 14px;font-size:15px}
+.quickGrid button:hover,.paperPanel button:hover{background:#f0f7ee}
+.quickGrid i{display:grid;place-items:center;flex-shrink:0;background:#dcf0e6;color:#155845;border-radius:14px;font:normal 24px Georgia;width:42px;height:42px}
+.quickGrid button:nth-child(2) i{background:#fbe6cf;color:#914415}
+.quickGrid button:nth-child(3) i{background:#ddecfa;color:#305687}
+.quickGrid button:nth-child(4) i{background:#eff6cc;color:#466014}
+.quickGrid small,.walletLine small{display:block;margin-top:5px;font-size:12px;color:#596b66;line-height:1.35}
+.todayColumns{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
+.paperPanel{padding:22px;min-width:0}
+.newPilot .panelHead h2{font-size:20px;letter-spacing:-.6px;margin:0}
+.panelHead{margin-bottom:10px;min-height:40px}
+.panelHead button,.walletLine,.statLine,.mobileLogo{padding:0;border:none;background:none;color:#1c5a4d;font-size:14px;font-weight:600}
+.walletLine,.statLine{width:100%;min-height:60px;padding:12px 0;text-align:left;color:#183830;border-top:1px solid #e6ebe6;overflow-wrap:anywhere}
+.walletLine{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center}
+.walletLine small,.statLine{font-weight:450}
+.miniCard{display:block;width:62px;height:40px;overflow:hidden;border-radius:6px}
+.miniCard .issuerFrame{border:0;padding:0;border-radius:0}
+.miniCard .issuerCaption{display:none}
+.miniCard .ppFace{width:310px;height:200px;padding:16px;transform:scale(.2);transform-origin:top left}
+.statLine b{color:#106456;text-align:right}
+.newPilot .paperPanel p{font-size:13px;color:#567068;line-height:1.5}
+.watch{margin:0 0 20px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.newPilot .pilotTool>section{margin-top:26px;border:none;padding-top:0}
+.newPilot .pilotTool .sectionHead h2,.catalogPage .catalogHero h1,.pricingPage h1,.auth .authCard h1{font-family:Georgia,serif;font-weight:400;color:#133a33;letter-spacing:-.035em}
+.newPilot .pilotTool .sectionHead h2{font-size:clamp(29px,3vw,44px)}
+.newPilot .pilotTool :is(.sectionKicker,.eyebrow,.planInputsTop small,.milestoneCardTop small),.auth .eyebrow,.catalogPage .eyebrow{color:#18604d}
+.newPilot .pilotTool :is(.spendControls,.planValue,.milestoneSummary,.deploymentSummary,.toolTabs,.goalSummary),.landing .homeCta{background:#123d37;color:#fff}
+.newPilot .pilotTool :is(.btn.primary,.milestoneSave button,.planSave button,.goalSave button),.auth .btn.primary,.catalogPage .navCta{background:#125746;color:white;border-radius:14px}
+.newPilot .pilotTool :is(.progressTrack i,.goalProgress i){background:#248d72}
+.newPilot .pilotTool .renewalInfo,.newPilot .pilotTool .planPreview{background:#e3f1e9;color:#155646}
+.newPilot .pilotTool .walletGrid{margin-top:24px}
+.newPilot [hidden]{display:none!important}
+@media(max-width:1160px){.quickGrid button{flex-direction:column;align-items:flex-start}.todayColumns{grid-template-columns:1fr 1fr}}
+@media(max-width:850px){
+ .newPilot .dashboardWorkspace{display:block}
+ .newPilot .dashboardContent{padding:0 16px calc(100px + env(safe-area-inset-bottom,0px))}
+ .newPilot .dashboardRail{position:fixed;inset:auto 0 0;max-width:none;width:100%;height:auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:9px 4px calc(9px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0;z-index:90}
+ .newPilot .dashboardRail :is(.railBrand,.secondaryTab,.extraLinks),.dateStamp{display:none}
+ .newPilot .dashboardRail .ppMore,.newPilot .mobileLogo{display:flex}
+ .newPilot .dashboardRail button{min-width:0;padding:7px 0;flex-direction:column;align-items:center;gap:4px}
+ .newPilot .dashboardRail span:not(.flightMark){font-size:11px}
+ .newPilot .pilotTop{padding:14px 0}
+ .welcomeLine{margin:20px 0 16px;flex-wrap:wrap}
+ .newPilot .welcomeLine h1{font-size:30px}
+ .forestButton{font-size:13px;padding:13px 14px}
+ .todayColumns{grid-template-columns:1fr}
+ .quickGrid{grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}
+ .quickGrid button{flex-direction:row;align-items:center;padding:12px;gap:9px;font-size:14px}
+ .paperPanel{padding:14px}
+ .identity summary{max-width:38vw;overflow-wrap:anywhere}
+}
+@media(max-width:600px){
+ .travelPoster .journeyArt{width:100%;height:100%;object-fit:cover}
+ .travelPoster:before{background:linear-gradient(90deg,#0b342ff5 0%,#0b342fc9 33%,#0b342f22 85%)}
+ .posterWords{padding:24px 18px;width:74%;gap:10px}
+ .newPilot .posterWords h2{font-size:37px}
+ .newPilot .posterWords p{font-size:13px;max-width:175px}
+ .posterWords button{padding:12px 16px}
+ .quickGrid small{display:none}
+ .quickGrid i{width:29px;height:32px;border-radius:9px;font-size:20px}
+ .quickGrid button{padding:12px 8px;font-size:13px}
+ .walletLine{grid-template-columns:52px 1fr auto;gap:9px;font-size:13px}
+ .miniCard{width:52px;height:33px}
+ .flightMark{font-size:20px}
+}
+.landing{width:min(1240px,94%);margin:auto}
+.landing a{text-decoration:none;color:#124f41;font-weight:650}
+.landing>header,.landing nav{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.landing header{padding:24px 0}
+.landing .posterWords{width:62%;padding:7% 5%}
+.landing h1{font-size:clamp(38px,5vw,76px);color:white}
+.landing .posterWords p{color:white;max-width:355px;line-height:1.6;font-size:17px}
+.landing .posterWords a{background:#dcfb97;color:#0f392d}
+.landing #decisions{padding:54px 0}
+.landing h2{font:normal clamp(32px,4vw,48px)/1.1 Georgia;letter-spacing:-.03em;margin:12px 0 26px}
+.landingGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.landingGrid article{background:#fff;padding:28px;border-radius:20px;display:flex;flex-direction:column}
+.landingGrid article:nth-child(2){background:#e2efe5}
+.landingGrid article:nth-child(3){background:#f6e8d7}
+.landingGrid h3{font-size:23px;margin:24px 0 0}
+.landingGrid p{line-height:1.55;margin-bottom:32px}
+.landingGrid a{margin-top:auto}
+main.auth{width:min(1000px,93%);min-height:90vh;margin:auto;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:0}
+.loginPoster{position:relative;align-self:stretch;margin:55px 0;border-radius:26px;overflow:hidden;min-height:380px}
+.loginPoster svg.journeyArt{position:absolute;width:100%;height:100%;inset:0}
+.loginPoster a{position:absolute;top:25px;left:22px;color:#fff;background:#103932;padding:8px 16px;border-radius:32px;text-decoration:none}
+main.auth .authCard{width:100%;margin:auto;box-shadow:none;border:none;background:none;padding:36px}
+.catalogPage .catalogHero,.pricingPage .pricingHero{padding:44px 5%;background:#153f37;border-radius:24px;color:white}
+.catalogPage .catalogHero :is(h1,p,.eyebrow,b,span),.pricingPage .pricingHero :is(h1,p,.eyebrow,span){color:#f5fcf3}
+.catalogPage .catalogHero .navCta{display:inline-block;background:#dafe8c;color:#123b2f}
+.catalogPage .catalogList article{border-radius:18px;border:1px solid #dfe6df;box-shadow:none;background:#fff}
+.catalogPage .catalogScore strong,.catalogPage .catalogScore a{color:#114c3f}
+@media(max-width:740px){
+ .landing>header,.landing nav{gap:13px;font-size:14px}
+ .landing .posterWords{width:100%;padding:54px 20px}
+ .landing .posterWords p{max-width:74%;font-size:15px}
+ .landingGrid,main.auth{grid-template-columns:1fr}
+ main.auth{align-content:start}
+ .loginPoster{height:160px;min-height:0;margin:16px 0}
+ main.auth .authCard{padding:18px}
+ .catalogPage .catalogHero h1{font-size:36px}
+}
+.newPilot .dashboardRail .railBrand .flightMark{font-size:22px;letter-spacing:-1px;font-weight:750}
+.newPilot .travelPoster{min-height:clamp(268px,24vw,325px);display:flex;align-items:center}
+.newPilot .posterWords{position:relative;z-index:1}
+.newPilot .posterWords h2{text-shadow:0 1px 8px #14393244}
+@media(max-width:600px){
+ .newPilot .travelPoster{min-height:230px}
+ .newPilot .travelPoster:before{background:linear-gradient(90deg,#0b342ff7 0%,#0b342fce 37%,#0b342f26 84%)}
+ .newPilot .welcomeLine{margin:18px 0;display:block;position:relative}
+ .newPilot .welcomeLine h1{margin-top:14px;font-size:clamp(26px,7vw,34px)}
+ .newPilot .welcomeLine .forestButton{position:absolute;right:0;top:-12px;background:none;color:#125746;padding:0;min-height:44px}
+ .newPilot .posterWords h2{font-size:clamp(29px,8.6vw,40px)}
+ .newPilot .posterWords p{max-width:180px}
+ .newPilot .posterWords{width:69%}
+}
+.landing header a.forestButton{color:#fff}
+.newPilot .railBrand .flightMark{text-shadow:none}
+@media(max-width:600px){
+ .newPilot .travelPoster:before{background:linear-gradient(90deg,#0b342ff5 0%,#0b342fda 42%,#0b342f91 59%,transparent 85%)}
+ .newPilot .posterWords h2{font-size:clamp(28px,8vw,36px)}
+}
