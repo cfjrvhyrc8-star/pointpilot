@@ -165,3 +165,35 @@ main.auth .authCard{width:100%;margin:auto;box-shadow:none;border:none;backgroun
  .newPilot .travelPoster:before{background:linear-gradient(90deg,#0b342ff5 0%,#0b342fda 42%,#0b342f91 59%,transparent 85%)}
  .newPilot .posterWords h2{font-size:clamp(28px,8vw,36px)}
 }
+
+/* Spend uses a dark input panel and a light recommendation panel. */
+.newPilot .spendSmart .engineBadge{background:#e1efe6;color:#185744}
+.newPilot .spendWorkbench{border-color:#d3e2da;box-shadow:0 12px 32px #133b310a}
+.newPilot .spendControls label,.newPilot .spendControls .merchantField>small,
+.newPilot .spendControls .merchantField input::placeholder{color:#cee4da;font-size:13px;letter-spacing:0}
+.newPilot .spendControls label{color:#f3faf5;font-weight:650}
+.newPilot .spendControls .merchantField>small{font-weight:400}
+.newPilot .spendControls .merchantField input::placeholder{font-size:15px;opacity:1}
+.newPilot .spendControls .moneyInput span{color:#dafe8c}
+.newPilot .spendChips button{font-size:12px;color:#edf8f1;border-color:#ffffff4d}
+.newPilot .spendChips button:is(.active,:hover){background:#dafe8c;color:#12372d;border-color:#dafe8c}
+.newPilot .spendControls input{accent-color:#367056}
+.newPilot .spendWinner{background:#e7f3e9;color:#113b33;overflow-wrap:anywhere}
+.newPilot .spendWinner h3{margin:18px 0 7px;color:#103932;line-height:1.18}
+.newPilot .spendWinnerTop,.newPilot .spendWinnerTop b,.newPilot .winnerProof span{color:#24634d;font-size:11px}
+.newPilot .spendWinnerTop{flex-wrap:wrap}
+.newPilot .spendWinner p,.newPilot .spendWinner small,.newPilot .spendReturn span{color:#3c6055;font-size:13px;min-height:0}
+.newPilot .spendReturn{border-color:#bed7c7;margin-top:18px}
+.newPilot .spendReturn strong,.newPilot .spendValue strong,.newPilot .spendRanking article>i{color:#106048}
+.newPilot .winnerProof>div{background:#ffffffb8;border-color:#c7dfd0;padding:14px}
+.newPilot .winnerProof b,.newPilot .spendRanking article>div>span,.newPilot .spendGuardrail p{font-size:12px}
+.newPilot .spendRanking article>div>span,.newPilot .spendState{color:#4c645a}
+.newPilot .spendSmart a{color:#105540;font-size:13px}
+.newPilot .spendSmart output,.newPilot .spendGuardrail{background:#edf5ef;border-color:#d2e4d8;color:#31584b}
+.newPilot .spendGuardrail span{color:#175842}
+.newPilot :is(input,select,button,summary,a,textarea):focus-visible{outline:3px solid #16715a;outline-offset:2px}
+.newPilot :is(.spendControls,.dashboardRail) :focus-visible{outline-color:#dafe8c}
+.newPilot .dashboardRail button:focus-visible{outline-offset:-3px}
+.newPilot .dashboardRail button[aria-current]:focus-visible{outline-color:#123932}
+.newPilot :is(h1,h2,h3)[tabindex="-1"]:focus{outline:none}
+.newPilot :is(h1,h2,h3)[tabindex="-1"]:focus-visible{text-decoration:underline #258367 2px;text-underline-offset:5px}
