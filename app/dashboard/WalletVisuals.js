@@ -1,8 +1,9 @@
 "use client";
 import {Mark} from "../Journey.js";
 import {cardArt,cardArtFile} from "../../lib/card-art.js";
-import {useRef,useState} from "react";
+import {createContext,useContext,useRef,useState} from "react";
 
+export const CardHolder=createContext(null);
 const themes=[
  [/regalia|gold|aurum/i,"#33231e","#966839","#f6d899"],
  [/infinia|black|metal|magnus/i,"#080e1c","#35435c","#ccddec"],
@@ -18,14 +19,18 @@ export function CardFace({name,balance,currency}){
  const [failed,setFailed]=useState(null);
  const title=name.trim();
  const art=cardArt(title);
+ const profile=useContext(CardHolder);
+ const holder=typeof profile==="string"&&!profile.includes("@")&&profile.trim().replace(/\s+/g," ")||"My card";
+ const personalized=art==="amex-platinum-travel"||art==="amex-platinum-charge";
  if(art&&art!==failed)return <div className="issuerFrame">
    <div className={"issuerPicture art-"+art}>
      <img loading="lazy" decoding="async" src={"/card-art/"+cardArtFile(art)} alt={title+" · issuer example"} onError={()=>setFailed(art)}/>
+     {personalized&&<span className="amexHolder" dir="auto" title={holder}>{holder}</span>}
    </div>
    <div className="issuerCaption">
     <b>{title}</b>
     <div>{Number(balance||0).toLocaleString("en-IN")} {currency}</div>
-    <div className="issuerNote">Issuer example <b>✦ PointPilot</b></div>
+    <div className="issuerNote">{personalized?"Personalised preview · sample details":"Issuer example"} <b>✦ PointPilot</b></div>
    </div>
  </div>;
  if(!title)return null;

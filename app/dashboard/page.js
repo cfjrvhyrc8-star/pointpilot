@@ -1,7 +1,7 @@
 "use client";
 import {Mark} from "../Journey.js";
 import {ExpiryEditor} from "./RewardsReport.js";
-import {CardFace,DashboardNav,tabs} from "./WalletVisuals.js";
+import {CardHolder,CardFace,DashboardNav,tabs} from "./WalletVisuals.js";
 import {invalidPointsLabel,saveWalletCard,looksLikeCardNumber} from "../../lib/wallet-save.js";
 import {walletGroups,pointsName} from "../../lib/wallet-options.js";
 import PrivateSession from '../components/PrivateSession.js';
@@ -350,7 +350,7 @@ function DashboardContent(){
  const planTrip=()=>{setTab("flights");goTo(".toolArea")};
  const add=()=>{setShowAdd(true);goTo(".wallet")};
  const switchAccount=()=>clearPointPilotSession().finally(()=>location.replace("/login?switch=1"));
- return <main className="page dashboardPage newPilot">
+ return <CardHolder.Provider value={user?.user_metadata?.full_name?.trim?.() || user?.user_metadata?.name}><main className="page dashboardPage newPilot">
  <div className="dashboardWorkspace">
   <DashboardNav goTo={goTo} planTrip={planTrip} view={view}/>
   <div className="dashboardContent">
@@ -376,6 +376,6 @@ function DashboardContent(){
  <div className="pilotTool" hidden={view!==".wallet"}> <CardDetails wallet={wallet}/></div>
  <div className="pilotTool" hidden={view!==".toolArea"}> <section className="toolArea"><div className="toolTabs"><button className={tab==="flights"?"active":""} onClick={()=>setTab("flights")}>✈️ Flights</button><button className={tab==="value"?"active":""} onClick={()=>setTab("value")}>₹ Value Engine</button></div>{tab==="flights"?<FlightSearch/>:<ValueEngine/>}</section></div>
   </div>
- </div></main>
+ </div></main></CardHolder.Provider>
 }
 export default function Dashboard(){return <PrivateSession><DashboardContent/></PrivateSession>}

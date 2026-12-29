@@ -60,3 +60,16 @@
 .issuerCaption{padding:12px 6px 4px;color:#151a32;font-size:15px;line-height:1.5}
 .issuerNote{display:flex;flex-wrap:wrap;justify-content:space-between;font-size:12px;color:#585e71;border-top:1px solid #ececf3;margin-top:8px;padding-top:8px}
 .issuerNote b{color:#5137c3}
+
+/* Align the label to the 960 × 608 Amex sample fronts, including thumbnails. */
+.issuerPicture:is(.art-amex-platinum-travel,.art-amex-platinum-charge){
+ aspect-ratio:960/608;container-type:inline-size;
+}
+.issuerPicture .amexHolder{
+ position:absolute;inset:85% 31% 6% 8%;box-sizing:border-box;
+ display:block;padding:0 2%;border-radius:1cqw;
+ background:linear-gradient(110deg,#c1cacf,#f4f6f7 48%,#c3ccd0);
+ color:#172129;font:600 4.3cqw/5.7cqw Arial,sans-serif;
+ text-align:start;text-transform:uppercase;letter-spacing:.06em;
+ overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+}
