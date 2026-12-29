@@ -1,6 +1,6 @@
 "use client";
 import {Mark} from "../Journey.js";
-import {cardArt} from "../../lib/card-art.js";
+import {cardArt,cardArtFile} from "../../lib/card-art.js";
 import {useRef,useState} from "react";
 
 const themes=[
@@ -20,7 +20,7 @@ export function CardFace({name,balance,currency}){
  const art=cardArt(title);
  if(art&&art!==failed)return <div className="issuerFrame">
    <div className={"issuerPicture art-"+art}>
-     <img src={"/card-art/"+art+".png"} alt={title+" · issuer example"} onError={()=>setFailed(art)}/>
+     <img loading="lazy" decoding="async" src={"/card-art/"+cardArtFile(art)} alt={title+" · issuer example"} onError={()=>setFailed(art)}/>
    </div>
    <div className="issuerCaption">
     <b>{title}</b>

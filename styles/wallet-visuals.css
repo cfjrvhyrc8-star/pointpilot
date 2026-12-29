@@ -55,7 +55,8 @@
 .issuerFrame{border-radius:20px;background:#fff;border:1px solid #e0e1eb;padding:10px;box-shadow:0 8px 22px #19234b0d;text-align:left;overflow-wrap:anywhere}
 .issuerPicture{aspect-ratio:1.56;overflow:hidden;position:relative}
 .issuerPicture img{width:100%;height:auto;display:block}
-.issuerPicture.art-atlas img{height:100%;object-fit:contain}
+.issuerPicture:not(:is(.art-diners-metal,.art-swiggy,.art-millennia,.art-upi-rupay)) img{height:100%;object-fit:contain}
+.issuerPicture:is(.art-axis-magnus,.art-icici-adani-one-platinum,.art-icici-adani-one-signature,.art-idfc-first-earn-rupay,.art-indus-pinnacle){background:#f1f5f2;border-radius:12px}
 .issuerCaption{padding:12px 6px 4px;color:#151a32;font-size:15px;line-height:1.5}
 .issuerNote{display:flex;flex-wrap:wrap;justify-content:space-between;font-size:12px;color:#585e71;border-top:1px solid #ececf3;margin-top:8px;padding-top:8px}
 .issuerNote b{color:#5137c3}
